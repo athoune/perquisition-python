@@ -39,11 +39,13 @@ and `SPECS.md` §6 (per-collector `data` shapes) are the whole contract.
 
 | probe | library | envelope |
 |---|---|---|
-| v0.2 | 0.1.0 | 1.0 |
+| v0.2 | 0.1.x | 1.0 |
 
 A row is added only after the pair has actually been run together, and the
 vendoring it describes is recorded in `tests/fixtures/UPSTREAM` — a table row
-with no corresponding tag is a claim, not a result.
+with no corresponding tag is a claim, not a result. The library column names the
+series: a patch release that leaves the contract alone keeps its row, a minor
+adds one.
 
 Tags are never moved: a moved tag silently changes what a past report was
 tested against, which is the one thing provenance cannot survive.
