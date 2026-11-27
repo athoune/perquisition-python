@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Refresh the artifacts vendored from a published `perquisition` release.
+
+This project never reads the probe's Go source. It consumes exactly two files
+from the probe repository, at a tag:
+
+  schema/envelope.schema.json      the contract, and its source of truth
+  schema/fixtures/audit-offline.json   a real, sanitised audit
+
+Both are copied into the package and the test suite, and the tag is recorded in
+`tests/fixtures/UPSTREAM` so a test can say which release the library was
+checked against.
+
+Usage:
+    tools/refresh-upstream v0.2
+    tools/refresh-upstream v0.2 --base https://example.invalid/perquisition
+
+The default base is the repository's raw content URL. It only works once the
+probe repository is public; before that, the initial vendoring is a bootstrap
+performed by hand, and this script is what keeps it honest afterwards.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHEMA = ROOT / "src" / "perquisition" / "schema" / "envelope.schema.json"
+FIXTURE = ROOT / "tests" / "fixtures" / "audit-offline.json"
+UPSTREAM = ROOT / "tests" / "fixtures" / "UPSTREAM"
+DEFAULT_BASE = "https://raw.githubusercontent.com/athoune/perquisition"
+
+_TAG = re.compile(r"^v?\d+\.\d+(\.\d+)?$")
+
+
+def fetch(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=30) as response:
+        return response.read()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("tag", help="probe release tag, e.g. v0.2")
+    parser.add_argument("--base", default=DEFAULT_BASE, help="raw content base URL")
+    args = parser.parse_args(argv)
+
+    if not _TAG.match(args.tag):
+        print(f"error: {args.tag!r} is not a release tag", file=sys.stderr)
+        return 2
+
+    base = f"{args.base.rstrip('/')}/{args.tag}"
+    schema = fetch(f"{base}/schema/envelope.schema.json")
+    fixture = fetch(f"{base}/schema/fixtures/audit-offline.json")
+
+    # Refuse a half-refresh before writing anything: the two files must agree
+    # on the envelope major, or the library would validate against one version
+    # and test against another.
+    major = json.loads(schema)["x-envelope-major"]
+    fixture_major = json.loads(fixture)["schema_version"].split(".")[0]
+    if str(major) != fixture_major:
+        print(
+            f"error: schema declares major {major}, fixture carries "
+            f"{fixture_major}: refusing a half-refresh",
+            file=sys.stderr,
+        )
+        return 1
+
+    SCHEMA.write_bytes(schema)
+    FIXTURE.write_bytes(fixture)
+    UPSTREAM.write_text(
+        f"{args.tag} ({args.base})\n", encoding="utf-8"
+    )
+    print(f"refreshed from {args.tag}: envelope major {major}")
+    print(f"  {SCHEMA.relative_to(ROOT)}")
+    print(f"  {FIXTURE.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
