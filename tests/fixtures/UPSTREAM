@@ -1,7 +1,3 @@
-# Source of the vendored artifacts in src/perquisition/schema/ and
-# tests/fixtures/audit-offline.json.
-#
-# Written by tools/refresh-upstream. Never edit by hand: the whole point of this
-# file is that a test can say which probe release the library was checked
-# against, and a hand-edited answer is worse than no answer.
-local working tree of perquisition @ 7b82043 — schema not published yet
+# Source of the vendored artifacts. Written by tools/refresh-upstream,
+# never by hand: a hand-edited answer is worse than no answer.
+v0.2 (athoune/perquisition)

@@ -35,6 +35,19 @@ fails when the schema and the fixture disagree on the envelope major — the
 half-refresh alarm. Reading the probe's Go source is never necessary: the schema
 and `SPECS.md` §6 (per-collector `data` shapes) are the whole contract.
 
+## What this release was tested against
+
+| probe | library | envelope |
+|---|---|---|
+| v0.2 | 0.1.0 | 1.0 |
+
+A row is added only after the pair has actually been run together, and the
+vendoring it describes is recorded in `tests/fixtures/UPSTREAM` — a table row
+with no corresponding tag is a claim, not a result.
+
+Tags are never moved: a moved tag silently changes what a past report was
+tested against, which is the one thing provenance cannot survive.
+
 ## Use it
 
 ```sh

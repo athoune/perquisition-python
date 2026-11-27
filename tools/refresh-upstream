@@ -120,7 +120,12 @@ def main(argv: list[str] | None = None) -> int:
 
     SCHEMA.write_bytes(schema)
     FIXTURE.write_bytes(fixture)
-    UPSTREAM.write_text(f"{args.tag} ({args.repo})\n", encoding="utf-8")
+    UPSTREAM.write_text(
+        "# Source of the vendored artifacts. Written by tools/refresh-upstream,\n"
+        "# never by hand: a hand-edited answer is worse than no answer.\n"
+        f"{args.tag} ({args.repo})\n",
+        encoding="utf-8",
+    )
     print(f"refreshed from {args.repo} {args.tag}: envelope major {major}")
     print(f"  {SCHEMA.relative_to(ROOT)}")
     print(f"  {FIXTURE.relative_to(ROOT)}")
