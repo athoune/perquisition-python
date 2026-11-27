@@ -24,6 +24,12 @@ envelope to drift from it.
 tools/refresh-upstream v0.2     # the only supported way to change the copies
 ```
 
+While the probe repository is private, that command needs a token with `repo`
+read scope in `GITHUB_TOKEN` or `GH_TOKEN`; once it is published, the token
+becomes optional. Raw GitHub URLs are not used on purpose: they carry no
+`Authorization` header, so a private repository answers them with 404 — which is
+indistinguishable from "the tag does not carry the schema yet".
+
 The tag that was vendored is recorded in `tests/fixtures/UPSTREAM`, and a test
 fails when the schema and the fixture disagree on the envelope major — the
 half-refresh alarm. Reading the probe's Go source is never necessary: the schema

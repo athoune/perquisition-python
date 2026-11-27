@@ -41,6 +41,10 @@ Never:
   the probe repository at a tag by `tools/refresh-upstream vX.Y`, which writes
   that tag into `tests/fixtures/UPSTREAM`. A branch copy would silently change
   under a test; a copy that is not in the wheel would disappear at install time.
+  The fetch goes through the GitHub contents API, never a raw URL: raw URLs
+  carry no Authorization header, so a private probe repository answers 404 —
+  the same answer as "this tag has no schema", and a tool that cannot tell those
+  apart teaches the wrong lesson.
 - **Fixtures are produced by the real probe**, never hand-written, then
   sanitised (hostname, `machine_id`, `boot_id`, absolute root). A hand-written
   envelope drifts from the schema the day it moves, and then the suite passes
