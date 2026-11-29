@@ -83,6 +83,7 @@ uv run perquisition-analysis load audit-2026-11-26.json
 # -> audit-2026-11-26.sqlite next to the audit; --db chooses, --force replaces
 
 uv run perquisition-analysis summary --db audit-2026-11-26.sqlite
+uv run ruff check . && uv run ruff format --check .   # lint — CI runs both
 uv run pytest                           # tests
 ```
 

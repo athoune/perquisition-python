@@ -325,6 +325,13 @@ perquisition-analysis verify  FINDINGS.json --audit AUDIT.json
    refresh.
 6. Refusals: a foreign major, a non-semver `probe.version`, an unparsable
    envelope — each refuses and leaves no half-loaded database.
+7. Lint and format are `ruff check .` and `ruff format --check .`, both run
+   through `uv run` so CI and a developer get the version pinned in the dev
+   group rather than whichever one is on PATH. CI
+   (`.github/workflows/ci.yml`) runs them on `requires-python`'s floor, before
+   the suite: a finding is a red job, not a note somebody reads later. The
+   pin *is* the rule set — no `select` list to keep in step with it (§2's one
+   source of truth, applied to tooling).
 
 ## 8. Confidentiality
 
