@@ -364,3 +364,156 @@ def test_a_refusal_is_whole_document_not_partial() -> None:
     document["findings"][0]["severity"] = "severe"
     with pytest.raises(FindingsError):
         validate_document(document)
+
+
+# -- provenance beyond the envelope (evidence references, observation causes) --
+
+
+OBSERVATIONS = [
+    {"name": "ports", "at": "2026-11-29T14:02:11Z", "sha256": "b" * 64, "method": "nmap -Pn -sS"}
+]
+
+
+def _by_rule(validated, rule: str):
+    return next(finding for finding in validated.findings if finding.rule == rule)
+
+
+def test_a_snapshot_reference_is_evidence_when_the_document_declares_it(
+    envelope: dict,
+) -> None:
+    document = base_document()
+    document["findings"][0]["evidence"] = [{"kind": "snapshot", "name": "eol"}]
+    validated = validate_document(document, envelope)
+    sudo = _by_rule(validated, "sudo/nopasswd-all")
+    assert sudo.evidence == ({"kind": "snapshot", "name": "eol"},)
+    assert [f["evidence"] for f in json.loads(validated.to_json())["findings"]] == [
+        document["findings"][1]["evidence"],
+        [{"kind": "snapshot", "name": "eol"}],
+    ]
+
+
+def test_an_observation_reference_is_evidence_too(envelope: dict) -> None:
+    document = base_document()
+    document["observations"] = OBSERVATIONS
+    document["findings"][0]["evidence"] = [{"kind": "observation", "name": "ports"}]
+    validated = validate_document(document, envelope)
+    payload = json.loads(validated.to_json())
+    assert payload["observations"] == OBSERVATIONS
+    assert _by_rule(validated, "sudo/nopasswd-all").evidence == (
+        {"kind": "observation", "name": "ports"},
+    )
+
+
+def test_a_reference_to_something_the_document_does_not_carry_is_refused(
+    envelope: dict,
+) -> None:
+    document = base_document()
+    document["findings"][0]["evidence"] = [{"kind": "snapshot", "name": "geo"}]
+    with pytest.raises(FindingsError) as caught:
+        validate_document(document, envelope)
+    assert caught.value.path == "$.findings[0].evidence[0].name"
+    assert "cannot be checked" in str(caught.value)
+
+
+def test_an_observation_reference_without_a_record_is_refused(envelope: dict) -> None:
+    document = base_document()
+    document["findings"][0]["evidence"] = [{"kind": "observation", "name": "ports"}]
+    with pytest.raises(FindingsError, match="carries no observation"):
+        validate_document(document, envelope)
+
+
+@pytest.mark.parametrize(
+    "reference, path, message",
+    [
+        ({"kind": "vibes", "name": "ports"}, "$.findings[0].evidence[0].kind", "unknown evidence kind"),
+        ({"kind": "snapshot"}, "$.findings[0].evidence[0]", "required field"),
+        ({"kind": "snapshot", "name": "eol", "pointer": "/0"}, "$.findings[0].evidence[0]", "unknown field"),
+        ({"kind": "snapshot", "name": ""}, "$.findings[0].evidence[0].name", "empty"),
+    ],
+    ids=["unknown kind", "no name", "extra key", "empty name"],
+)
+def test_a_malformed_reference_is_refused(
+    envelope: dict, reference: dict, path: str, message: str
+) -> None:
+    document = base_document()
+    document["findings"][0]["evidence"] = [reference]
+    with pytest.raises(FindingsError) as caught:
+        validate_document(document, envelope)
+    assert caught.value.path == path
+    assert message in str(caught.value)
+
+
+def test_a_malformed_reference_cannot_even_be_built() -> None:
+    # The build path is as strict as the parse path: a rule learns at
+    # construction, not after the run.
+    with pytest.raises(ValueError, match="unknown evidence kind"):
+        Finding(
+            rule="net/x",
+            subject="a",
+            message="m",
+            evidence=({"kind": "vibes", "name": "ports"},),
+        )
+
+
+def test_mixed_evidence_validates_and_sorts_deterministically(envelope: dict) -> None:
+    document = base_document()
+    document["observations"] = OBSERVATIONS
+    document["findings"][0]["evidence"] = [
+        {"kind": "observation", "name": "ports"},
+        ADDRESS,
+        {"kind": "snapshot", "name": "eol"},
+    ]
+    first = validate_document(copy.deepcopy(document), envelope).to_json()
+    second = validate_document(copy.deepcopy(document), envelope).to_json()
+    assert first == second
+    # A JSON pointer and a reference live in one list without either changing
+    # shape on the way out.
+    payload = json.loads(first)
+    sudo = next(f for f in payload["findings"] if f["rule"] == "sudo/nopasswd-all")
+    assert sudo["evidence"] == [
+        {"kind": "observation", "name": "ports"},
+        ADDRESS,
+        {"kind": "snapshot", "name": "eol"},
+    ]
+
+
+def test_a_document_without_observations_is_still_valid(envelope: dict) -> None:
+    # The change is additive: an older document, or one from a rule family that
+    # never looks from outside, must keep validating.
+    document = base_document()
+    assert "observations" not in document
+    validated = validate_document(document, envelope)
+    assert validated.observations == ()
+
+
+def test_the_observation_section_is_validated(envelope: dict) -> None:
+    document = base_document()
+    document["observations"] = [{"name": "ports", "at": "2026-11-29", "sha256": "b" * 64}]
+    with pytest.raises(FindingsError, match="is a date, not a timestamp"):
+        validate_document(document, envelope)
+    document["observations"] = OBSERVATIONS + OBSERVATIONS
+    with pytest.raises(FindingsError, match="more than once"):
+        validate_document(document, envelope)
+    document["observations"] = [{"name": "ports", "at": "2026-11-29T14:02:11Z", "sha256": "abc"}]
+    with pytest.raises(FindingsError, match="is not a sha256"):
+        validate_document(document, envelope)
+
+
+def test_an_observation_cause_is_typed_like_any_other(envelope: dict) -> None:
+    document = base_document()
+    cause = {"kind": "observation", "name": "ports", "reason": "no record for this audit"}
+    document["findings"][1]["cause"] = cause
+    document["coverage"][1]["causes"] = [cause]
+    validated = validate_document(document, envelope)
+    assert _by_rule(validated, "distro/eol").cause == cause
+    bare = copy.deepcopy(document)
+    bare["findings"][1]["cause"] = {"kind": "observation", "name": "ports"}
+    with pytest.raises(FindingsError, match="required field"):
+        validate_document(bare, envelope)
+
+
+def test_the_cause_vocabulary_is_still_closed(envelope: dict) -> None:
+    document = base_document()
+    document["findings"][1]["cause"] = {"kind": "guess", "name": "ports", "reason": "?"}
+    with pytest.raises(FindingsError, match="unknown cause kind"):
+        validate_document(document, envelope)

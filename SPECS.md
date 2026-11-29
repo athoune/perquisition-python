@@ -144,11 +144,19 @@ first time someone writes `field(...) or 0`.
   "analyser": { "id": "acme/audit", "version": "1.4.0" },
   "envelope": { "schema_version": "1.0.0", "probe_version": "0.2.0" },
   "snapshots": [ { "name": "eol", "as_of": "2026-10-01", "sha256": "…" } ],
+  "observations": [                                  // optional, may be absent
+    { "name": "ports", "at": "2026-11-29T14:02:11Z",
+      "sha256": "…", "method": "nmap -Pn -sS" } ],
   "findings": [
     { "rule": "sudo/nopasswd-all", "outcome": "violation",
       "severity": "high", "confidence": "exact",
       "subject": "user:deploy", "message": "…",
-      "evidence": ["/results/sudo/data/nopasswd_commands/2"] }
+      "evidence": ["/results/sudo/data/nopasswd_commands/2"] },
+    { "rule": "net/listener-exposed", "outcome": "violation",
+      "severity": "high", "confidence": "derived",
+      "subject": "tcp/5432", "message": "…",
+      "evidence": ["/results/network/data/sockets/9",
+                   { "kind": "observation", "name": "ports" }] }
   ],
   "coverage": [
     { "rule": "systemd/should-run", "evaluated": 1, "satisfied": 1,
@@ -167,6 +175,17 @@ first time someone writes `field(...) or 0`.
   could not. `violations` must equal the number of findings for that rule — a
   cross-check, in the spirit of the probe cross-checking its package parse
   against the manager's own tally.
+- **`evidence[]` holds two kinds of item.** A JSON pointer into the envelope, or
+  a reference to something the document itself declares:
+  `{"kind": "snapshot", "name": "asn"}` / `{"kind": "observation", "name":
+  "ports"}`. The reference carries no pointer into the payload — the library does
+  not know a snapshot's shape, and a pointer it cannot resolve would be false
+  precision. It carries a *name*, and the validator refuses one the document does
+  not declare: a citation to something absent is decoration.
+- **`observations[]` is optional and additive.** A rule family that never looks
+  from outside produces a document without it, and the contract stays `1`: an
+  older document remains valid, and an older *reader* refuses a reference loudly
+  instead of reading it as a pointer. The library's minor version carries that.
 
 ### 3.1 Vocabularies (closed)
 
@@ -175,13 +194,22 @@ first time someone writes `field(...) or 0`.
 | `outcome` | `violation`, `not_evaluated` (in `findings`); `satisfied` is counted in `coverage` |
 | `severity` | `critical`, `high`, `medium`, `low`, `negligible`, `unknown` |
 | `confidence` | `exact`, `derived`, `uncertain` |
-| `cause.kind` | `collector`, `probe_version`, `snapshot`, `field` |
+| `cause.kind` | `collector`, `probe_version`, `snapshot`, `observation`, `field` |
+| `evidence[].kind` | `snapshot`, `observation` (a bare string is an envelope pointer) |
 
 `severity` reuses Grype's scale deliberately: a report that already prints CVE
 severities must not carry a second scale, or somebody explains the difference in
 every meeting.
 
-`confidence` is about the **fact**, never about the judgment:
+`observation` is the cause a rule reports when the fact it needed was a
+measurement taken from outside (a port state, a TLS handshake, a DNS answer) and
+no observation record for this audit carries it. Its `name` is the *check*
+(`ports`, `dns`, `tls`, `path`, `index`), not the tool: a rule asks for a
+measurement, and which binary produced it belongs in the record. Before this
+kind existed, such a gap had to masquerade as `collector` (naming a collector
+the probe never had) or `snapshot` (naming a snapshot that was never involved).
+
+`confidence` is about the **fact**, never the judgment:
 
 - `exact` — read verbatim from a collector that answered `ok`;
 - `derived` — inferred from several facts, or from a `partial` collector whose
@@ -217,6 +245,9 @@ their JSON form, `json.dumps(sort_keys=True)`. Timestamps appear only as data
 | an evidence pointer that does not resolve in the named envelope | the analyser read something that is not there |
 | `not_evaluated` without a typed `cause` | indistinguishable from "forgot to write the rule" |
 | a `severity` outside the vocabulary | sorts nowhere, disappears from every threshold |
+| an evidence reference to a snapshot or observation the document does not declare | a citation that cannot be checked is decoration |
+| an observation without a timestamp, or with a truncated `sha256` | a measurement nobody can re-fetch must be reproducible from the record |
+| a `coverage.violations` count that is not an integer | a boolean has been computed by an accident |
 | `coverage.violations` ≠ findings for that rule | one of the two is lying |
 | a snapshot with `as_of > audit.finished_at` | judging the past with the future (§6.2) |
 | an unknown `contract` | the document shape is versioned too |

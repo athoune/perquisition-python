@@ -37,7 +37,12 @@ USABLE_STATUSES = ("ok", "partial")
 # Closed vocabulary of causes (SPECS.md §3.2). A cause outside it sorts nowhere
 # and disappears from every report, which is why the document validator refuses
 # it rather than trusting whoever built it.
-CAUSE_KINDS = ("collector", "probe_version", "snapshot", "field")
+#
+# `observation` is the fifth kind, and it exists because the audit is not the
+# only source of facts: a rule that needed a port state measured from outside
+# could previously say "no snapshot" or "no collector" for a gap that was
+# neither, and a cause that lies about its kind is worse than no cause.
+CAUSE_KINDS = ("collector", "probe_version", "snapshot", "observation", "field")
 
 
 class NotEvaluable(Exception):
@@ -87,6 +92,16 @@ class NotEvaluable(Exception):
     def snapshot(cls, name: str, reason: str) -> "NotEvaluable":
         return cls({"kind": "snapshot", "name": name, "reason": reason})
 
+    @classmethod
+    def observation(cls, name: str, reason: str) -> "NotEvaluable":
+        """A measurement that was not taken — `name` is the check, not the tool.
+
+        `name` is `ports`, `dns`, `tls`, `path` or `index`: the *measurement*,
+        because that is what a rule asked for and did not get. Which binary
+        produced it belongs in the observation record, not in a cause.
+        """
+        return cls({"kind": "observation", "name": name, "reason": reason})
+
 
 def _describe(cause: Mapping[str, Any]) -> str:
     kind = cause.get("kind")
@@ -102,6 +117,8 @@ def _describe(cause: Mapping[str, Any]) -> str:
         )
     if kind == "snapshot":
         return f"snapshot {cause.get('name')}: {cause.get('reason')}"
+    if kind == "observation":
+        return f"observation {cause.get('name')}: {cause.get('reason')}"
     return f"not evaluable: {dict(cause)}"
 
 

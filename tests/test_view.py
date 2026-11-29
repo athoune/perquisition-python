@@ -189,3 +189,19 @@ def test_a_malformed_specifier_raises_instead_of_passing(view: AuditView) -> Non
 
     with pytest.raises(InvalidVersion):
         view.check_requires({"probe": "~0.3"})
+
+
+def test_an_observation_is_the_fifth_cause_kind() -> None:
+    # The audit is not the only source of facts: a rule that needed a port state
+    # from outside had no honest cause to report, and a cause that lies about its
+    # kind is worse than no cause at all.
+    from perquisition.view import CAUSE_KINDS
+
+    assert "observation" in CAUSE_KINDS
+    cause = NotEvaluable.observation("ports", "no record for this audit")
+    assert cause.to_cause() == {
+        "kind": "observation",
+        "name": "ports",
+        "reason": "no record for this audit",
+    }
+    assert "observation ports" in str(cause)

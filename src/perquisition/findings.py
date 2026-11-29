@@ -22,10 +22,27 @@ duplicate: half the rules here are cross-checks (`coverage.violations` against
 the findings, an evidence pointer against an envelope) that a schema cannot
 express, and two definitions would drift in the direction nobody reviews.
 
-Deliberately out of scope: evidence pointing into a *snapshot* instead of the
-envelope. A verdict derived from dated knowledge has nowhere to point today, and
-that is a contract change with a version bump — not a local field smuggled into
-`evidence`.
+**Evidence is not always a pointer into the envelope.** A verdict can rest on
+dated knowledge (`snapshots[]`) or on a measurement taken from outside
+(`observations[]`), and neither lives in the audit. So `evidence[]` holds two
+kinds of item:
+
+```jsonc
+"/results/ip/data/addresses/7"                              // the envelope
+{"kind": "snapshot",    "name": "asn"}                       // dated knowledge
+{"kind": "observation", "name": "ports"}                     // a measurement
+```
+
+A reference names an entry the document *carries*, and the validator refuses one
+it does not: a citation to a snapshot the document never declared is theatre. It
+carries no pointer into the payload — the library does not know a snapshot's
+shape, and a pointer it cannot resolve would be the false precision this module
+spends its time refusing.
+
+This is additive: a document with only envelope pointers is still valid (the
+contract stays 1), and a reader from before the change refuses a reference
+loudly rather than reading it as a pointer. The library's minor version is what
+carries that.
 """
 
 from __future__ import annotations
@@ -60,9 +77,15 @@ _DOCUMENT_KEYS = {
     "analyser",
     "envelope",
     "snapshots",
+    "observations",
     "findings",
     "coverage",
 }
+
+# Required at the top level. `observations` is not: a rule family that never
+# looks from outside produces a document without it, and refusing that would
+# break every document ever written.
+_REQUIRED_DOCUMENT_KEYS = _DOCUMENT_KEYS - {"observations"}
 _FINDING_KEYS = {
     "rule",
     "outcome",
@@ -82,6 +105,8 @@ _COVERAGE_KEYS = {
     "causes",
 }
 _SNAPSHOT_KEYS = {"name", "as_of", "sha256"}
+_OBSERVATION_KEYS = {"name", "at", "sha256", "method"}
+_EVIDENCE_KINDS = ("snapshot", "observation")
 
 
 class FindingsError(ValueError):
@@ -111,7 +136,7 @@ class Finding:
     rule: str
     subject: str
     message: str
-    evidence: tuple[str, ...]
+    evidence: tuple[Any, ...]  # JSON pointers, or {"kind": …, "name": …}
     outcome: str = "violation"
     severity: str = "unknown"
     confidence: str = "exact"
@@ -127,6 +152,8 @@ class Finding:
         so the two entry points cannot disagree.
         """
         _ensure(bool(self.evidence), "a finding needs at least one evidence pointer", "$.evidence")
+        for index, item in enumerate(self.evidence):
+            _check_evidence_form(item, f"$.evidence[{index}]")
         _ensure(self.outcome in OUTCOMES, f"unknown outcome {self.outcome!r}", "$.outcome")
         if self.outcome == "violation":
             _ensure(self.cause is None, "a violation carries no cause", "$.cause")
@@ -153,7 +180,7 @@ class Finding:
         rule: str,
         subject: str,
         message: str,
-        evidence: Iterable[str],
+        evidence: Iterable[Any],
         severity: str,
         confidence: str = "exact",
     ) -> "Finding":
@@ -174,7 +201,7 @@ class Finding:
         rule: str,
         subject: str,
         message: str,
-        evidence: Iterable[str],
+        evidence: Iterable[Any],
         cause: NotEvaluable | Mapping[str, Any],
     ) -> "Finding":
         raw = cause.to_cause() if isinstance(cause, NotEvaluable) else cause
@@ -307,6 +334,7 @@ class FindingsDocument:
     findings: tuple[Finding, ...] = dataclass_field(default_factory=tuple)
     coverage: tuple[Coverage, ...] = dataclass_field(default_factory=tuple)
     snapshots: tuple[Mapping[str, Any], ...] = dataclass_field(default_factory=tuple)
+    observations: tuple[Mapping[str, Any], ...] = dataclass_field(default_factory=tuple)
     contract: int = CONTRACT
 
     def __post_init__(self) -> None:
@@ -325,6 +353,8 @@ class FindingsDocument:
         _require_str(self.envelope_probe_version, "$.envelope.probe_version")
         for snapshot in self.snapshots:
             _validate_snapshot(snapshot, "$.snapshots")
+        for observation in self.observations:
+            _validate_observation(observation, "$.observations")
 
     def to_dict(self) -> dict[str, Any]:
         """The document, with every array in the order §3.3 prescribes.
@@ -333,13 +363,12 @@ class FindingsDocument:
         what lets a report be diffed, a document be hashed, and a regression be
         seen as a diff rather than as "the numbers moved".
         """
-        findings = sorted(
-            self.findings, key=lambda f: (f.rule, f.subject, f.evidence)
-        )
+        findings = sorted(self.findings, key=_finding_key)
         coverage = sorted(self.coverage, key=lambda c: c.rule)
         snapshots = sorted(
             self.snapshots, key=lambda s: (str(s.get("name")), str(s.get("as_of")))
         )
+        observations = sorted(self.observations, key=lambda o: str(o.get("name")))
         return {
             "contract": self.contract,
             "audit_id": self.audit_id,
@@ -352,6 +381,7 @@ class FindingsDocument:
                 "probe_version": self.envelope_probe_version,
             },
             "snapshots": [_ordered_snapshot(s) for s in snapshots],
+            "observations": [_ordered_observation(o) for o in observations],
             "findings": [f.to_dict() for f in findings],
             "coverage": [_ordered_coverage(c) for c in coverage],
         }
@@ -381,6 +411,14 @@ class FindingsDocument:
 
 def _ordered_snapshot(snapshot: Mapping[str, Any]) -> dict[str, Any]:
     return {key: snapshot.get(key) for key in ("name", "as_of", "sha256")}
+
+
+def _ordered_observation(observation: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        key: observation[key]
+        for key in ("name", "at", "sha256", "method")
+        if key in observation
+    }
 
 
 def _ordered_coverage(coverage: Coverage) -> dict[str, Any]:
@@ -478,7 +516,7 @@ def validate_cause(cause: Any, path: str = "$.cause") -> dict[str, Any]:
         _require_keys(cause, {"kind", "required", "found"}, {"kind", "required", "found"}, path)
         _require_str(cause["required"], f"{path}.required")
         _require_str(cause["found"], f"{path}.found")
-    elif kind == "snapshot":
+    elif kind in ("snapshot", "observation"):
         _require_keys(cause, {"kind", "name", "reason"}, {"kind", "name", "reason"}, path)
         _require_str(cause["name"], f"{path}.name")
         _require_str(cause["reason"], f"{path}.reason")
@@ -542,8 +580,109 @@ def _validate_snapshot(snapshot: Any, path: str) -> dict[str, Any]:
     return {"name": name, "as_of": as_of.isoformat(), "sha256": sha.lower()}
 
 
+def _validate_observation(entry: Any, path: str) -> dict[str, Any]:
+    _ensure(isinstance(entry, Mapping), "observation must be an object", path)
+    _require_keys(entry, _OBSERVATION_KEYS, {"name", "at", "sha256"}, path)
+    name = _require_str(entry["name"], f"{path}.name")
+    at = _require_str(entry["at"], f"{path}.at")
+    _ensure(
+        "T" in at,
+        f"{at!r} is a date, not a timestamp: a measurement is taken at an instant, "
+        "and a report that says 'scanned on 2026-11-29' hides the hour it needed",
+        f"{path}.at",
+    )
+    try:
+        # A timestamp, not a date: a measurement is taken at an instant, and a
+        # report that says "scanned on 2026-11-29" is hiding the hour it needed.
+        datetime.fromisoformat(at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise FindingsError(
+            f"{at!r} is not an ISO-8601 timestamp: {exc}", path=f"{path}.at"
+        ) from exc
+    sha = _require_str(entry["sha256"], f"{path}.sha256")
+    _ensure(
+        bool(_SHA256.match(sha)),
+        f"{sha!r} is not a sha256: a measurement nobody can re-fetch must be "
+        "reproducible from the record, and a truncated hash is not",
+        f"{path}.sha256",
+    )
+    out: dict[str, Any] = {"name": name, "at": at, "sha256": sha.lower()}
+    if "method" in entry:
+        out["method"] = _require_str(entry["method"], f"{path}.method")
+    return out
+
+
+def _check_evidence_form(item: Any, path: str) -> None:
+    """The shape of one evidence item: a pointer, or a reference by name.
+
+    No context here on purpose — this runs at construction as well as at
+    validation, so a rule cannot build a finding its own validator will reject.
+    """
+    if isinstance(item, str):
+        _ensure(
+            item.startswith("/"),
+            f"{item!r} is not a JSON pointer: it must start with '/'",
+            path,
+        )
+        return
+    _ensure(
+        isinstance(item, Mapping),
+        f"evidence must be a JSON pointer or a reference object, got "
+        f"{type(item).__name__}",
+        path,
+    )
+    _require_keys(item, {"kind", "name"}, {"kind", "name"}, path)
+    _ensure(
+        item["kind"] in _EVIDENCE_KINDS,
+        f"unknown evidence kind {item['kind']!r}: expected one of "
+        f"{list(_EVIDENCE_KINDS)}",
+        f"{path}.kind",
+    )
+    _require_str(item["name"], f"{path}.name")
+
+
+def _validate_evidence(
+    item: Any,
+    path: str,
+    envelope: AuditView | None,
+    known: Mapping[str, Mapping[str, Any]],
+) -> Any:
+    _check_evidence_form(item, path)
+    if isinstance(item, str):
+        if envelope is not None:
+            try:
+                envelope.field(item)
+            except NotEvaluable as exc:
+                raise FindingsError(
+                    f"evidence pointer does not resolve in the envelope: {exc}",
+                    path=path,
+                ) from exc
+        return item
+    kind = str(item["kind"])
+    name = str(item["name"])
+    _ensure(
+        name in known[kind],
+        f"the document carries no {kind} named {name!r}: a citation to something "
+        "it does not declare cannot be checked, which makes it decoration",
+        f"{path}.name",
+    )
+    return {"kind": kind, "name": name}
+
+
+def _evidence_key(item: Any) -> str:
+    """A total order over two kinds of evidence, for §3.3's sorting."""
+    return item if isinstance(item, str) else f"{item['kind']}:{item['name']}"
+
+
+def _finding_key(finding: Finding) -> tuple[str, str, tuple[str, ...]]:
+    return (finding.rule, finding.subject, tuple(_evidence_key(i) for i in finding.evidence))
+
+
 def _validate_finding(
-    finding: Any, path: str, envelope: AuditView | None
+    finding: Any,
+    path: str,
+    envelope: AuditView | None,
+    known: Mapping[str, Mapping[str, Any]],
 ) -> Finding:
     _ensure(isinstance(finding, Mapping), "finding must be an object", path)
     _require_keys(
@@ -565,28 +704,14 @@ def _validate_finding(
     evidence = finding["evidence"]
     _ensure(
         isinstance(evidence, list) and evidence,
-        "evidence must be a non-empty array of JSON pointers: a finding without "
-        "evidence is an opinion dressed as a fact",
+        "evidence must be a non-empty array: a finding without evidence is an "
+        "opinion dressed as a fact",
         f"{path}.evidence",
     )
-    pointers: list[str] = []
-    for index, pointer in enumerate(evidence):
-        at = f"{path}.evidence[{index}]"
-        text = _require_str(pointer, at)
-        _ensure(
-            text.startswith("/"),
-            f"{text!r} is not a JSON pointer: it must start with '/'",
-            at,
-        )
-        if envelope is not None:
-            try:
-                envelope.field(text)
-            except NotEvaluable as exc:
-                raise FindingsError(
-                    f"evidence pointer does not resolve in the envelope: {exc}",
-                    path=at,
-                ) from exc
-        pointers.append(text)
+    pointers: list[Any] = [
+        _validate_evidence(item, f"{path}.evidence[{index}]", envelope, known)
+        for index, item in enumerate(evidence)
+    ]
 
     if outcome == "violation":
         _ensure(
@@ -720,7 +845,7 @@ def validate_document(
             raise FindingsError(f"not JSON: {exc}") from exc
 
     _ensure(isinstance(document, Mapping), "document must be a JSON object", "$")
-    _require_keys(document, _DOCUMENT_KEYS, _DOCUMENT_KEYS, "$")
+    _require_keys(document, _DOCUMENT_KEYS, _REQUIRED_DOCUMENT_KEYS, "$")
 
     contract = document["contract"]
     _ensure(
@@ -815,10 +940,35 @@ def validate_document(
                     f"$.snapshots[{index}].as_of",
                 )
 
+    raw_observations = document.get("observations", [])
+    _ensure(
+        isinstance(raw_observations, list),
+        "observations must be an array",
+        "$.observations",
+    )
+    observations = [
+        _validate_observation(entry, f"$.observations[{index}]")
+        for index, entry in enumerate(raw_observations)
+    ]
+    observed = [entry["name"] for entry in observations]
+    duplicates = sorted({name for name in observed if observed.count(name) > 1})
+    _ensure(
+        not duplicates,
+        f"observation name(s) {duplicates} appear more than once: two records of "
+        "one name make 'which one measured it' unanswerable",
+        "$.observations",
+    )
+
+    # What evidence may cite: the document's own declarations, nothing else.
+    known: dict[str, dict[str, Any]] = {
+        "snapshot": {entry["name"]: entry for entry in snapshots},
+        "observation": {entry["name"]: entry for entry in observations},
+    }
+
     raw_findings = document["findings"]
     _ensure(isinstance(raw_findings, list), "findings must be an array", "$.findings")
     findings = tuple(
-        _validate_finding(finding, f"$.findings[{index}]", view)
+        _validate_finding(finding, f"$.findings[{index}]", view, known)
         for index, finding in enumerate(raw_findings)
     )
 
@@ -879,10 +1029,9 @@ def validate_document(
         # Sorted here as well as in `to_dict`: a caller holding the typed object
         # and a caller holding the JSON must see the same order, or a test that
         # passes on one fails on the other for a reason nobody can name.
-        findings=tuple(
-            sorted(findings, key=lambda f: (f.rule, f.subject, f.evidence))
-        ),
+        findings=tuple(sorted(findings, key=_finding_key)),
         coverage=tuple(sorted(coverage, key=lambda c: c.rule)),
         snapshots=tuple(sorted(snapshots, key=lambda s: (s["name"], s["as_of"]))),
+        observations=tuple(sorted(observations, key=lambda o: o["name"])),
         contract=contract,
     )
