@@ -20,9 +20,9 @@ import pytest
 from perquisition.envelope import load_envelope
 from perquisition.findings import (
     Coverage,
+    Finding,
     FindingsDocument,
     FindingsError,
-    Finding,
     validate_document,
 )
 from perquisition.view import AuditView, NotEvaluable
@@ -58,7 +58,11 @@ def base_document() -> dict:
                 "subject": "distro:debian:12",
                 "message": "no EOL row for this release",
                 "evidence": [DISTRO],
-                "cause": {"kind": "snapshot", "name": "eol", "reason": "no row for debian:12"},
+                "cause": {
+                    "kind": "snapshot",
+                    "name": "eol",
+                    "reason": "no row for debian:12",
+                },
             },
         ],
         "coverage": [
@@ -75,7 +79,13 @@ def base_document() -> dict:
                 "satisfied": 0,
                 "violations": 0,
                 "not_evaluated": 1,
-                "causes": [{"kind": "snapshot", "name": "eol", "reason": "no row for debian:12"}],
+                "causes": [
+                    {
+                        "kind": "snapshot",
+                        "name": "eol",
+                        "reason": "no row for debian:12",
+                    }
+                ],
             },
         ],
     }
@@ -157,7 +167,8 @@ def test_the_build_path_produces_a_document_that_validates(envelope: dict) -> No
         coverage=(
             Coverage.ran(rule="sudo/nopasswd-all", satisfied=1, violations=1),
             Coverage.could_not_run(
-                rule="distro/eol", causes=[NotEvaluable.snapshot("eol", "no row for debian:12")]
+                rule="distro/eol",
+                causes=[NotEvaluable.snapshot("eol", "no row for debian:12")],
             ),
         ),
         snapshots=({"name": "eol", "as_of": "2026-10-01", "sha256": SHA},),
@@ -172,7 +183,9 @@ def test_the_build_path_produces_a_document_that_validates(envelope: dict) -> No
     assert payload["coverage"][0]["causes"]
 
 
-def test_a_future_snapshot_is_refused_unless_the_caller_says_otherwise(envelope: dict) -> None:
+def test_a_future_snapshot_is_refused_unless_the_caller_says_otherwise(
+    envelope: dict,
+) -> None:
     document = base_document()
     document["snapshots"][0]["as_of"] = "2026-12-01"  # the audit finished 2026-11-29
     with pytest.raises(FindingsError, match="judging the past with the future"):
@@ -317,27 +330,102 @@ REFUSALS = [
     ("missing coverage", _drop_coverage, "$", "required field"),
     ("finding without evidence", _drop_evidence, "$.findings[0]", "evidence"),
     ("empty evidence", _empty_evidence, "$.findings[0].evidence", "non-empty"),
-    ("dangling pointer", _dangling_pointer, "$.findings[0].evidence[0]", "does not resolve"),
-    ("relative pointer", _relative_pointer, "$.findings[0].evidence[0]", "must start with '/'"),
-    ("unevaluable without cause", _unevaluable_without_cause, "$.findings[1].cause", "typed cause"),
-    ("severity outside scale", _severity_outside_scale, "$.findings[0].severity", "severity"),
+    (
+        "dangling pointer",
+        _dangling_pointer,
+        "$.findings[0].evidence[0]",
+        "does not resolve",
+    ),
+    (
+        "relative pointer",
+        _relative_pointer,
+        "$.findings[0].evidence[0]",
+        "must start with '/'",
+    ),
+    (
+        "unevaluable without cause",
+        _unevaluable_without_cause,
+        "$.findings[1].cause",
+        "typed cause",
+    ),
+    (
+        "severity outside scale",
+        _severity_outside_scale,
+        "$.findings[0].severity",
+        "severity",
+    ),
     ("coverage miscount", _coverage_miscounts, "$.coverage", "one of the two is lying"),
-    ("violation with cause", _violation_with_cause, "$.findings[0].cause", "carries no cause"),
-    ("unevaluable with severity", _unevaluable_with_severity, "$.findings[1]", "no fact"),
-    ("violation without severity", _violation_without_severity, "$.findings[0]", "must carry a severity"),
+    (
+        "violation with cause",
+        _violation_with_cause,
+        "$.findings[0].cause",
+        "carries no cause",
+    ),
+    (
+        "unevaluable with severity",
+        _unevaluable_with_severity,
+        "$.findings[1]",
+        "no fact",
+    ),
+    (
+        "violation without severity",
+        _violation_without_severity,
+        "$.findings[0]",
+        "must carry a severity",
+    ),
     ("gap without causes", _gap_without_causes, "$.coverage[1].causes", "must say why"),
-    ("causes without gap", _causes_without_gap, "$.coverage[0].causes", "carries no cause"),
-    ("evaluated does not add up", _evaluated_does_not_add_up, "$.coverage[0].evaluated", "must equal"),
-    ("rule without a domain", _rule_without_domain, "$.findings[0].rule", "<domain>/<slug>"),
+    (
+        "causes without gap",
+        _causes_without_gap,
+        "$.coverage[0].causes",
+        "carries no cause",
+    ),
+    (
+        "evaluated does not add up",
+        _evaluated_does_not_add_up,
+        "$.coverage[0].evaluated",
+        "must equal",
+    ),
+    (
+        "rule without a domain",
+        _rule_without_domain,
+        "$.findings[0].rule",
+        "<domain>/<slug>",
+    ),
     ("audit id mismatch", _audit_id_mismatch, "$.audit_id", "must quote the producer"),
-    ("probe version mismatch", _probe_version_mismatch, "$.envelope.probe_version", "must quote"),
-    ("duplicate snapshot names", _duplicate_snapshot_names, "$.snapshots", "more than once"),
+    (
+        "probe version mismatch",
+        _probe_version_mismatch,
+        "$.envelope.probe_version",
+        "must quote",
+    ),
+    (
+        "duplicate snapshot names",
+        _duplicate_snapshot_names,
+        "$.snapshots",
+        "more than once",
+    ),
     ("boolean count", _boolean_count, "$.coverage[0].satisfied", "must be an integer"),
-    ("unknown cause kind", _unknown_cause_kind, "$.findings[1].cause", "unknown cause kind"),
-    ("finding without coverage", _finding_without_coverage, "$.coverage", "no coverage row"),
+    (
+        "unknown cause kind",
+        _unknown_cause_kind,
+        "$.findings[1].cause",
+        "unknown cause kind",
+    ),
+    (
+        "finding without coverage",
+        _finding_without_coverage,
+        "$.coverage",
+        "no coverage row",
+    ),
     ("truncated sha256", _truncated_sha, "$.snapshots[0].sha256", "cannot be verified"),
     ("timestamp as a date", _not_a_date, "$.snapshots[0].as_of", "is not a date"),
-    ("analyser without version", _analyser_without_version, "$.analyser", "required field"),
+    (
+        "analyser without version",
+        _analyser_without_version,
+        "$.analyser",
+        "required field",
+    ),
 ]
 
 
@@ -370,7 +458,12 @@ def test_a_refusal_is_whole_document_not_partial() -> None:
 
 
 OBSERVATIONS = [
-    {"name": "ports", "at": "2026-11-29T14:02:11Z", "sha256": "b" * 64, "method": "nmap -Pn -sS"}
+    {
+        "name": "ports",
+        "at": "2026-11-29T14:02:11Z",
+        "sha256": "b" * 64,
+        "method": "nmap -Pn -sS",
+    }
 ]
 
 
@@ -425,9 +518,17 @@ def test_an_observation_reference_without_a_record_is_refused(envelope: dict) ->
 @pytest.mark.parametrize(
     "reference, path, message",
     [
-        ({"kind": "vibes", "name": "ports"}, "$.findings[0].evidence[0].kind", "unknown evidence kind"),
+        (
+            {"kind": "vibes", "name": "ports"},
+            "$.findings[0].evidence[0].kind",
+            "unknown evidence kind",
+        ),
         ({"kind": "snapshot"}, "$.findings[0].evidence[0]", "required field"),
-        ({"kind": "snapshot", "name": "eol", "pointer": "/0"}, "$.findings[0].evidence[0]", "unknown field"),
+        (
+            {"kind": "snapshot", "name": "eol", "pointer": "/0"},
+            "$.findings[0].evidence[0]",
+            "unknown field",
+        ),
         ({"kind": "snapshot", "name": ""}, "$.findings[0].evidence[0].name", "empty"),
     ],
     ids=["unknown kind", "no name", "extra key", "empty name"],
@@ -488,20 +589,28 @@ def test_a_document_without_observations_is_still_valid(envelope: dict) -> None:
 
 def test_the_observation_section_is_validated(envelope: dict) -> None:
     document = base_document()
-    document["observations"] = [{"name": "ports", "at": "2026-11-29", "sha256": "b" * 64}]
+    document["observations"] = [
+        {"name": "ports", "at": "2026-11-29", "sha256": "b" * 64}
+    ]
     with pytest.raises(FindingsError, match="is a date, not a timestamp"):
         validate_document(document, envelope)
     document["observations"] = OBSERVATIONS + OBSERVATIONS
     with pytest.raises(FindingsError, match="more than once"):
         validate_document(document, envelope)
-    document["observations"] = [{"name": "ports", "at": "2026-11-29T14:02:11Z", "sha256": "abc"}]
+    document["observations"] = [
+        {"name": "ports", "at": "2026-11-29T14:02:11Z", "sha256": "abc"}
+    ]
     with pytest.raises(FindingsError, match="is not a sha256"):
         validate_document(document, envelope)
 
 
 def test_an_observation_cause_is_typed_like_any_other(envelope: dict) -> None:
     document = base_document()
-    cause = {"kind": "observation", "name": "ports", "reason": "no record for this audit"}
+    cause = {
+        "kind": "observation",
+        "name": "ports",
+        "reason": "no record for this audit",
+    }
     document["findings"][1]["cause"] = cause
     document["coverage"][1]["causes"] = [cause]
     validated = validate_document(document, envelope)

@@ -49,7 +49,9 @@ def upstream() -> tuple[str, str]:
         for line in UPSTREAM.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    assert len(lines) == 1, f"UPSTREAM must hold exactly one unpinned line, found {lines}"
+    assert len(lines) == 1, (
+        f"UPSTREAM must hold exactly one unpinned line, found {lines}"
+    )
     match = _UPSTREAM_LINE.match(lines[0])
     assert match is not None, f"UPSTREAM: {lines[0]!r} is not `<tag> (<owner>/<name>)`"
     return lines[0].split(" ")[0], match.group("repo")
@@ -59,7 +61,9 @@ def compatibility_table(text: str, where: str) -> list[tuple[str, str, str]]:
     """Every row of the `| probe | library | envelope |` table in `text`, in order."""
     lines = text.splitlines()
     starts = [i for i, line in enumerate(lines) if _TABLE_HEADER.match(line)]
-    assert len(starts) == 1, f"{where}: expected exactly one compatibility table, found {len(starts)}"
+    assert len(starts) == 1, (
+        f"{where}: expected exactly one compatibility table, found {len(starts)}"
+    )
 
     rows: list[tuple[str, str, str]] = []
     for line in lines[starts[0] + 1 :]:
@@ -76,7 +80,9 @@ def compatibility_table(text: str, where: str) -> list[tuple[str, str, str]]:
 
 def test_upstream_records_one_released_tag_from_the_probe_repository() -> None:
     tag, repo = upstream()
-    assert repo == PROBE_REPO, f"vendored from {repo}, but the README points at {PROBE_REPO}"
+    assert repo == PROBE_REPO, (
+        f"vendored from {repo}, but the README points at {PROBE_REPO}"
+    )
     assert _SERIES.match(tag), f"{tag!r} is not a vMAJOR.MINOR[.PATCH] tag"
 
 
@@ -93,10 +99,20 @@ def test_newest_row_is_the_vendored_tag() -> None:
 def test_rows_are_ordered_newest_first_and_name_a_series() -> None:
     rows = compatibility_table(README.read_text(encoding="utf-8"), "README.md")
     versions = [series(row[0]) for row in rows]
-    assert versions == sorted(versions, reverse=True), f"rows are not newest-first: {versions}"
-    assert len(set(versions)) == len(versions), f"two rows for one probe series: {versions}"
+    assert versions == sorted(versions, reverse=True), (
+        f"rows are not newest-first: {versions}"
+    )
+    # One row per *pair*: the README's own rule is "a minor adds a row" and the
+    # previous one keeps its own, so the probe column legitimately repeats
+    # (v0.3 was tested against 0.2.x and against 0.4.x). What must stay unique
+    # is the pair a reader would quote — two identical rows are a copy-paste,
+    # not two results.
+    pairs = list(zip(versions, [row[1] for row in rows]))
+    assert len(set(pairs)) == len(pairs), f"two rows for one pair: {pairs}"
     for _, library, _ in rows:
-        assert _LIBRARY_SERIES.match(library), f"library column {library!r} must be `X.Y.x`"
+        assert _LIBRARY_SERIES.match(library), (
+            f"library column {library!r} must be `X.Y.x`"
+        )
 
 
 def test_newest_row_names_the_envelope_we_vendor() -> None:

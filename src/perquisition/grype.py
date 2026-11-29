@@ -63,8 +63,16 @@ def locate() -> str:
 
 def _run(argv: list[str], timeout: float) -> subprocess.CompletedProcess[str]:
     try:
+        # `check=False` says it out loud: both callers read `proc.returncode`
+        # themselves, so a non-zero grype exit becomes a GrypeError quoting the
+        # code and the stderr tail — an exception from `run` would lose both.
         return subprocess.run(
-            argv, capture_output=True, text=True, encoding="utf-8", timeout=timeout
+            argv,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout,
+            check=False,
         )
     except subprocess.TimeoutExpired as exc:
         raise GrypeError(
@@ -141,19 +149,18 @@ def scan(
     ]
     proc = _run(argv, timeout)
     if proc.returncode != 0:
-        raise GrypeError(
-            f"grype failed (exit {proc.returncode}): {_stderr_tail(proc)}"
-        )
+        raise GrypeError(f"grype failed (exit {proc.returncode}): {_stderr_tail(proc)}")
     try:
         report = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
         raise GrypeError(
-            f"grype's stdout is not JSON (exit {proc.returncode}): "
-            f"{_stderr_tail(proc)}"
+            f"grype's stdout is not JSON (exit {proc.returncode}): {_stderr_tail(proc)}"
         ) from exc
     # The report shape grype 0.x emits: there is no schemaVersion at the top,
     # so the three document keys are what identifies it as a report at all.
-    if not isinstance(report, dict) or not {"matches", "distro", "descriptor"} <= set(report):
+    if not isinstance(report, dict) or not {"matches", "distro", "descriptor"} <= set(
+        report
+    ):
         raise GrypeError(
             "stdout is JSON but not a grype report "
             f"(keys: {sorted(report) if isinstance(report, dict) else type(report).__name__})"

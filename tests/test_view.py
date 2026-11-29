@@ -47,7 +47,9 @@ def test_envelope_facts_are_read_not_guessed(view: AuditView) -> None:
     assert not view.has_collector("firewall")
 
 
-def test_an_absent_collector_is_a_field_cause_not_a_fake_status(view: AuditView) -> None:
+def test_an_absent_collector_is_a_field_cause_not_a_fake_status(
+    view: AuditView,
+) -> None:
     # Absent means "never asked" (the schema says audit.requested is the
     # authority), and a fabricated `skipped` would claim the probe answered.
     with pytest.raises(NotEvaluable) as caught:
@@ -73,9 +75,16 @@ def test_field_returns_none_for_an_explicit_null(view: AuditView) -> None:
 
 @pytest.mark.parametrize(
     "pointer",
-    ["/addresses/99/address", "/nope", "/addresses/0/nope", "/addresses/0/address/deeper"],
+    [
+        "/addresses/99/address",
+        "/nope",
+        "/addresses/0/nope",
+        "/addresses/0/address/deeper",
+    ],
 )
-def test_field_raises_when_the_path_does_not_exist(view: AuditView, pointer: str) -> None:
+def test_field_raises_when_the_path_does_not_exist(
+    view: AuditView, pointer: str
+) -> None:
     with pytest.raises(NotEvaluable) as caught:
         view.collector("ip").field(pointer)
     assert caught.value.kind == "field"
@@ -144,8 +153,14 @@ def test_a_skip_explained_by_a_note_only_carries_no_code() -> None:
     # The schema allows `skipped` with notes and no error. Inventing a code
     # would put a reason in the report that the probe never gave.
     collector = CollectorView(
-        "vpn", {"status": "skipped", "error": None, "duration_ms": 0, "data": None,
-                "notes": [{"message": "not installed"}]}
+        "vpn",
+        {
+            "status": "skipped",
+            "error": None,
+            "duration_ms": 0,
+            "data": None,
+            "notes": [{"message": "not installed"}],
+        },
     )
     assert collector.usable is False
     assert collector.cause() == {"kind": "collector", "collector": "vpn"}
@@ -155,9 +170,12 @@ def test_a_skip_explained_by_a_note_only_carries_no_code() -> None:
 
 
 def test_requires_hold_on_a_modern_probe(view: AuditView) -> None:
-    assert view.check_requires(
-        {"probe": ">=0.3.0", "collectors": ["ip", "machine", "network"]}
-    ) == []
+    assert (
+        view.check_requires(
+            {"probe": ">=0.3.0", "collectors": ["ip", "machine", "network"]}
+        )
+        == []
+    )
 
 
 def test_requires_report_every_reason_and_never_raise(view: AuditView) -> None:

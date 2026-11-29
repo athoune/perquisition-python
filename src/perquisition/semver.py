@@ -78,8 +78,16 @@ class Version:
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, Version):
             return NotImplemented
-        if (self.major, self.minor, self.patch) != (other.major, other.minor, other.patch):
-            return (self.major, self.minor, self.patch) < (other.major, other.minor, other.patch)
+        if (self.major, self.minor, self.patch) != (
+            other.major,
+            other.minor,
+            other.patch,
+        ):
+            return (self.major, self.minor, self.patch) < (
+                other.major,
+                other.minor,
+                other.patch,
+            )
         return _prerelease_precedes(self.prerelease, other.prerelease)
 
 
@@ -108,36 +116,35 @@ def parse(text: str) -> Version:
     """Parse a semver, or raise `InvalidVersion` with the reason."""
     if not isinstance(text, str):
         raise InvalidVersion(f"version must be a string, got {type(text).__name__}")
-    try:
-        core, plus, build = text.partition("+")
-        if plus and not build:
-            raise InvalidVersion(f"version {text!r}: empty build metadata")
-        core, dash, pre = core.partition("-")
-        if dash and not pre:
-            raise InvalidVersion(f"version {text!r}: empty prerelease")
-        parts = core.split(".")
-        if len(parts) != 3:
-            raise InvalidVersion(f"version {text!r} is not major.minor.patch")
-        numbers = []
-        for part in parts:
-            if not part.isdigit():
-                raise InvalidVersion(f"version {text!r}: {part!r} is not a number")
-            numbers.append(int(part))
-        prerelease = tuple(pre.split(".")) if pre else ()
-        for ident in prerelease:
-            if not ident or not _VALID_ID.match(ident):
-                raise InvalidVersion(f"version {text!r}: bad prerelease identifier {ident!r}")
-            if ident.isdigit() and ident != "0" and ident.startswith("0"):
-                raise InvalidVersion(
-                    f"version {text!r}: numeric prerelease identifier {ident!r} "
-                    "must not have leading zeros"
-                )
-        build_ids = tuple(build.split(".")) if build else ()
-        for ident in build_ids:
-            if not ident or not _VALID_ID.match(ident):
-                raise InvalidVersion(f"version {text!r}: bad build identifier {ident!r}")
-    except InvalidVersion:
-        raise
+    core, plus, build = text.partition("+")
+    if plus and not build:
+        raise InvalidVersion(f"version {text!r}: empty build metadata")
+    core, dash, pre = core.partition("-")
+    if dash and not pre:
+        raise InvalidVersion(f"version {text!r}: empty prerelease")
+    parts = core.split(".")
+    if len(parts) != 3:
+        raise InvalidVersion(f"version {text!r} is not major.minor.patch")
+    numbers = []
+    for part in parts:
+        if not part.isdigit():
+            raise InvalidVersion(f"version {text!r}: {part!r} is not a number")
+        numbers.append(int(part))
+    prerelease = tuple(pre.split(".")) if pre else ()
+    for ident in prerelease:
+        if not ident or not _VALID_ID.match(ident):
+            raise InvalidVersion(
+                f"version {text!r}: bad prerelease identifier {ident!r}"
+            )
+        if ident.isdigit() and ident != "0" and ident.startswith("0"):
+            raise InvalidVersion(
+                f"version {text!r}: numeric prerelease identifier {ident!r} "
+                "must not have leading zeros"
+            )
+    build_ids = tuple(build.split(".")) if build else ()
+    for ident in build_ids:
+        if not ident or not _VALID_ID.match(ident):
+            raise InvalidVersion(f"version {text!r}: bad build identifier {ident!r}")
     return Version(numbers[0], numbers[1], numbers[2], prerelease, build_ids)
 
 

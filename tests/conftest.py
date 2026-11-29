@@ -24,7 +24,7 @@ AUDIT_ID = "00000000-0000-4000-8000-000000000001"
 # Behaviours are selected with FAKE_GRYPE_MODE so one script covers the happy
 # path, both failure points (status and scan), a hang for the timeout, and two
 # malformed outputs. FAKE_GRYPE_DB / FAKE_GRYPE_REPORT swap in other documents.
-FAKE_GRYPE = r'''#!/usr/bin/env python3
+FAKE_GRYPE = r"""#!/usr/bin/env python3
 import json, os, sys, time
 
 argv = sys.argv[1:]
@@ -95,7 +95,7 @@ if argv[:1] == ["version"]:
 
 sys.stderr.write("fake grype: unexpected argv %r\n" % (argv,))
 sys.exit(4)
-'''
+"""
 
 
 @pytest.fixture

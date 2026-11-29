@@ -42,10 +42,14 @@ def test_db_status_parses_the_document(fake_grype: Path) -> None:
     require_valid_db(status)  # no raise
 
 
-def test_invalid_db_is_refused_before_any_scan(fake_grype: Path, monkeypatch, tmp_path) -> None:
+def test_invalid_db_is_refused_before_any_scan(
+    fake_grype: Path, monkeypatch, tmp_path
+) -> None:
     bad = tmp_path / "bad-db.json"
     bad.write_text(
-        json.dumps({"valid": False, "error": "built 2 weeks ago (max allowed age is 5 days)"})
+        json.dumps(
+            {"valid": False, "error": "built 2 weeks ago (max allowed age is 5 days)"}
+        )
     )
     monkeypatch.setenv("FAKE_GRYPE_DB", str(bad))
     status = db_status(str(fake_grype))
@@ -65,7 +69,9 @@ def test_db_status_failure_is_an_error(fake_grype: Path, monkeypatch) -> None:
         db_status(str(fake_grype))
 
 
-def test_scan_argv_is_explicit_and_shell_free(fake_grype: Path, tmp_path, grype_argv) -> None:
+def test_scan_argv_is_explicit_and_shell_free(
+    fake_grype: Path, tmp_path, grype_argv
+) -> None:
     sbom = tmp_path / "sbom.json"
     sbom.write_text("{}")
     report, _stderr = scan(str(fake_grype), sbom, "debian:12")
@@ -131,7 +137,9 @@ def test_report_distro_mismatch_is_refused() -> None:
 
 def test_missing_distro_echo_is_refused() -> None:
     with pytest.raises(GrypeError, match="wrong distribution"):
-        check_report_distro({"distro": {}, "matches": [], "descriptor": {}}, "debian", "12")
+        check_report_distro(
+            {"distro": {}, "matches": [], "descriptor": {}}, "debian", "12"
+        )
 
 
 def test_config_fingerprint_is_stable_and_required() -> None:

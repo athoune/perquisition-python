@@ -9,6 +9,7 @@ would drift the first time someone trusts it.
 
 Run via regenerate-grype.sh from the fixtures directory.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -19,7 +20,9 @@ def scrub(value):
         root = str(Path(__file__).resolve().parents[3])
         home = str(Path.home())
         return (
-            value.replace(root + "/", "").replace(root, "").replace(home, "/home/operator")
+            value.replace(root + "/", "")
+            .replace(root, "")
+            .replace(home, "/home/operator")
         )
     if isinstance(value, list):
         return [scrub(v) for v in value]

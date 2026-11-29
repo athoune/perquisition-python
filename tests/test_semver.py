@@ -7,6 +7,8 @@ implemented.
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import pytest
 
 from perquisition.semver import InvalidVersion, Version, parse, satisfies
@@ -40,7 +42,7 @@ def test_precedence_order_walks_the_whole_ladder() -> None:
         "1.0.0",
     ]
     versions = [parse(v) for v in ladder]
-    for lower, higher in zip(versions, versions[1:]):
+    for lower, higher in pairwise(versions):
         assert lower < higher, f"{lower} must precede {higher}"
 
 
@@ -60,7 +62,9 @@ def test_prerelease_is_older_than_its_release() -> None:
     assert not satisfies("0.0.0-dev", ">=0.0.0")
 
 
-@pytest.mark.parametrize("specifier", [">=0.3.0", "==0.3.0", "<=0.3.0", ">0.2.9", "<0.4.0"])
+@pytest.mark.parametrize(
+    "specifier", [">=0.3.0", "==0.3.0", "<=0.3.0", ">0.2.9", "<0.4.0"]
+)
 def test_satisfies_accepts_the_six_operators(specifier: str) -> None:
     assert satisfies("0.3.0+4.g284cb8b", specifier)
 
@@ -71,7 +75,9 @@ def test_satisfies_rejects_the_other_side() -> None:
     assert not satisfies("0.3.0", "!=0.3.0")
 
 
-@pytest.mark.parametrize("text", ["0.3", "v0.3.0", "1.0.0-", "1.0.0+", "1.0.0-01", "1.0.0-a_b", ""])
+@pytest.mark.parametrize(
+    "text", ["0.3", "v0.3.0", "1.0.0-", "1.0.0+", "1.0.0-01", "1.0.0-a_b", ""]
+)
 def test_invalid_versions_are_refused_not_coerced(text: str) -> None:
     with pytest.raises(InvalidVersion):
         parse(text)

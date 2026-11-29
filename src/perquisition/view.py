@@ -26,7 +26,8 @@ Two more decisions:
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from . import semver
 
@@ -57,7 +58,9 @@ class NotEvaluable(Exception):
         self.cause = dict(cause)
         kind = self.cause.get("kind")
         if kind not in CAUSE_KINDS:
-            raise ValueError(f"unknown cause kind {kind!r}: expected one of {CAUSE_KINDS}")
+            raise ValueError(
+                f"unknown cause kind {kind!r}: expected one of {CAUSE_KINDS}"
+            )
         super().__init__(_describe(self.cause))
 
     @property
@@ -71,11 +74,11 @@ class NotEvaluable(Exception):
     # -- constructors: one per kind, so a hand-built dict cannot drift --------
 
     @classmethod
-    def field(cls, pointer: str) -> "NotEvaluable":
+    def field(cls, pointer: str) -> NotEvaluable:
         return cls({"kind": "field", "pointer": pointer})
 
     @classmethod
-    def collector(cls, name: str, code: str | None = None) -> "NotEvaluable":
+    def collector(cls, name: str, code: str | None = None) -> NotEvaluable:
         # `code` is copied from the probe’s closed list, never minted. A skip
         # explained by a note alone carries no code, and inventing one here
         # would make the report claim a reason the probe never gave.
@@ -85,15 +88,15 @@ class NotEvaluable(Exception):
         return cls(cause)
 
     @classmethod
-    def probe_version(cls, required: str, found: str) -> "NotEvaluable":
+    def probe_version(cls, required: str, found: str) -> NotEvaluable:
         return cls({"kind": "probe_version", "required": required, "found": found})
 
     @classmethod
-    def snapshot(cls, name: str, reason: str) -> "NotEvaluable":
+    def snapshot(cls, name: str, reason: str) -> NotEvaluable:
         return cls({"kind": "snapshot", "name": name, "reason": reason})
 
     @classmethod
-    def observation(cls, name: str, reason: str) -> "NotEvaluable":
+    def observation(cls, name: str, reason: str) -> NotEvaluable:
         """A measurement that was not taken — `name` is the check, not the tool.
 
         `name` is `ports`, `dns`, `tls`, `path` or `index`: the *measurement*,
@@ -112,9 +115,7 @@ def _describe(cause: Mapping[str, Any]) -> str:
         suffix = f" ({code})" if code else ""
         return f"collector {cause.get('collector')} could not be used{suffix}"
     if kind == "probe_version":
-        return (
-            f"probe {cause.get('found')} does not satisfy {cause.get('required')}"
-        )
+        return f"probe {cause.get('found')} does not satisfy {cause.get('required')}"
     if kind == "snapshot":
         return f"snapshot {cause.get('name')}: {cause.get('reason')}"
     if kind == "observation":
@@ -218,7 +219,7 @@ class CollectorView:
             code = error["code"]
         return NotEvaluable.collector(self.name, code).to_cause()
 
-    def require_usable(self) -> "CollectorView":
+    def require_usable(self) -> CollectorView:
         """Raise `NotEvaluable` unless the collector answered (ok or partial)."""
         if not self.usable:
             raise NotEvaluable(self.cause())

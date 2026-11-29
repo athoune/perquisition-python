@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from conftest import add_container
 
 from perquisition.sbom import (
     DistroError,
@@ -14,7 +15,6 @@ from perquisition.sbom import (
     purl_for,
     write_sbom,
 )
-from conftest import add_container
 
 AUDIT_ID = "00000000-0000-4000-8000-000000000001"
 
@@ -47,7 +47,10 @@ def test_versionless_record_has_no_purl_and_says_why(conn) -> None:
     assert "version" not in docker_buildx
     assert "purl" not in docker_buildx
     reasons = {p["name"]: p["value"] for p in docker_buildx["properties"]}
-    assert reasons["perquisition:purl_omitted"] == "no version: this record cannot be pinned"
+    assert (
+        reasons["perquisition:purl_omitted"]
+        == "no version: this record cannot be pinned"
+    )
 
 
 def test_unknown_manager_gets_no_purl(conn) -> None:
@@ -84,7 +87,9 @@ def test_components_are_sorted_deterministically(conn) -> None:
     second = build_sbom(conn, AUDIT_ID)
     assert first == second
     names = [c["name"] for c in first["components"]]
-    assert names == sorted(names, key=lambda n: (_by_name(first)[n].get("purl") or "", n))
+    assert names == sorted(
+        names, key=lambda n: (_by_name(first)[n].get("purl") or "", n)
+    )
 
 
 def test_write_sbom_is_byte_stable(conn, tmp_path) -> None:

@@ -34,6 +34,12 @@ from typing import Any
 from urllib.parse import quote
 
 from . import __version__
+from .view import USABLE_STATUSES
+
+# One definition of "this collector answered": `USABLE_STATUSES` is the view's
+# subset of the probe's four statuses. A second one defined here would be the
+# two-truths bug in a smaller room, and it would drift the day `partial`
+# changes meaning.
 
 # Manager -> purl scheme (purl-spec "type"). Only what the probe's five
 # parsers can produce; anything else is reported as an omitted purl.
@@ -84,19 +90,111 @@ def audit_distro(conn, audit_id: str) -> tuple[str, str]:
 def containers_of(conn, audit_id: str) -> list[dict[str, Any]]:
     """The containers this audit reported, with their own distro facts.
 
-    Read from the packages collector's `data.containers` — the same row
-    audit_distro reads — because that is where `containers[].distro` lives:
-    `{id, version_id}` per image, null when the image carries none.
+    The inventory has an owner, and the owner moves with the probe: it is
+    `packages[].containers` until §6.18's `containers` collector publishes it
+    (probe SPECS §6.10 and §6.18 — one owner per fact, which is why the move
+    is written down in both sections). Reading the wrong side is always the
+    same lie, and it is always in the same direction: a `[]` that reads as
+    "no containers here" when it means "nobody asked here".
+
+    So the owner is read *from the audit*, never assumed:
+
+    - `results/containers` is present → it answers, and an unusable status
+      raises instead of passing for an empty inventory;
+    - no result, but this audit's own selection names that collector → it was
+      asked for or excluded and published nothing → raises;
+    - otherwise `packages` owns the fact: a missing or unusable packages
+      result raises, because an audit loaded without its container scan
+      cannot say there are no containers; a usable one that omits the key
+      says there are none (§6.10 omits an empty list) — the one `[]` that is
+      an answer rather than a gap.
+
+    Refusing is the whole point: this is the accessor `container_distro`
+    builds its verdict on, and an "empty" it did not read is an Alpine
+    container silently scanned as the host. The caller that only decorates a
+    document (`build_sbom`) reads `_container_inventory` itself and carries
+    the gap as a property instead of failing.
+    """
+    containers, _pointer = _container_inventory(conn, audit_id)
+    return containers
+
+
+def _container_inventory(conn, audit_id: str) -> tuple[list[dict[str, Any]], str]:
+    """(the inventory, the JSON pointer it was read from), or DistroError.
+
+    The pointer travels with the answer so a refusal can say where the fact
+    was expected: a message naming the collector but not the path is half an
+    evidence, and this library's own findings rule asks for the pointer.
     """
     row = conn.execute(
-        "SELECT data FROM collector_result"
+        "SELECT status, data FROM collector_result"
+        " WHERE audit_id = ? AND collector = 'containers'",
+        (audit_id,),
+    ).fetchone()
+    if row is not None:
+        pointer = "/results/containers/data/containers"
+        if row[0] not in USABLE_STATUSES or row[1] is None:
+            raise DistroError(
+                f"audit {audit_id}: the containers collector reported"
+                f" {row[0]!r}: this audit cannot say which containers exist,"
+                f" so {pointer} is unanswered — not an empty inventory"
+                " (SPECS §6.18)"
+            )
+        return _extract_containers(json.loads(row[1]).get("containers")), pointer
+
+    if "containers" in _selection(conn, audit_id):
+        raise DistroError(
+            f"audit {audit_id}: the containers collector is named in this"
+            " audit's selection but published no result: the inventory is"
+            " unanswered, not empty (SPECS §6.18)"
+        )
+
+    pointer = "/results/packages/data/containers"
+    row = conn.execute(
+        "SELECT status, data FROM collector_result"
         " WHERE audit_id = ? AND collector = 'packages'",
         (audit_id,),
     ).fetchone()
-    if row is None or row["data"] is None:
-        return []
+    if row is None or row[1] is None:
+        raise DistroError(
+            f"audit {audit_id}: no container inventory: the packages result"
+            " carries no data, and until §6.18's collector answers, that is"
+            f" where the probe publishes it ({pointer})"
+        )
+    if row[0] not in USABLE_STATUSES:
+        raise DistroError(
+            f"audit {audit_id}: the packages collector reported {row[0]!r}:"
+            " the container inventory was not collected, so it cannot be"
+            " reported as an empty one"
+        )
+    return _extract_containers(json.loads(row[1]).get("containers")), pointer
+
+
+def _selection(conn, audit_id: str) -> set[str]:
+    """Every collector name this audit's selection mentions.
+
+    `audit.requested`/`implicit`/`excluded` is the authority on which
+    collectors were asked for (probe SPECS §3), and the envelope carries it
+    whether or not each of them produced a result — which is exactly the
+    distinction an absent result row cannot make on its own.
+    """
+    row = conn.execute(
+        "SELECT requested, implicit, excluded FROM audit WHERE audit_id = ?",
+        (audit_id,),
+    ).fetchone()
+    if row is None:
+        return set()
+    names: set[str] = set()
+    for raw in row:
+        for name in json.loads(raw or "[]"):
+            names.add(str(name))
+    return names
+
+
+def _extract_containers(value: Any) -> list[dict[str, Any]]:
+    """The subset §6.10 and §6.18 both publish, one row per container."""
     containers: list[dict[str, Any]] = []
-    for c in json.loads(row["data"]).get("containers") or []:
+    for c in value or []:
         cid = str(c.get("id") or "")
         if not cid:
             continue
@@ -120,12 +218,12 @@ def container_distro(conn, audit_id: str, container_id: str) -> tuple[str, str]:
     the field) is refused with the assertion that would unblock it, never
     defaulted to the host's identity.
     """
-    known = {c["id"]: c for c in containers_of(conn, audit_id)}
+    inventory, pointer = _container_inventory(conn, audit_id)
+    known = {c["id"]: c for c in inventory}
     if container_id not in known:
         raise DistroError(
             f"audit {audit_id}: container {container_id} is not in this audit"
-            " (data.packages.containers); there is nothing to namespace its"
-            " packages with"
+            f" ({pointer}); there is nothing to namespace its packages with"
         )
     distro = known[container_id].get("distro") or {}
     distro_id, version_id = distro.get("id"), distro.get("version_id")
@@ -183,7 +281,9 @@ def build_sbom(
         components.append(_component(dict(row), distro_id, version_id))
     # Deterministic document: same audit, same bytes, regardless of row order
     # accidents (SPECS.md's determinism rule, inherited).
-    components.sort(key=lambda c: (c.get("purl") or "", c["name"], c.get("version") or ""))
+    components.sort(
+        key=lambda c: (c.get("purl") or "", c["name"], c.get("version") or "")
+    )
 
     # The scope travels inside the document: a file that leaves this tool must
     # say which system it describes, or the next reader re-mixes what has just
@@ -192,7 +292,22 @@ def build_sbom(
         {"name": "perquisition:scope", "value": scope}
     ]
     if container is not None:
-        for info in containers_of(conn, audit_id):
+        # Enrichment only: this adds the container's name and image to a
+        # document whose scope is already stamped. An inventory we cannot read
+        # must not refuse the document — but the gap travels with it as a
+        # property, so a reader is told the metadata is missing, not invited
+        # to infer that the image never carried it.
+        try:
+            infos, _pointer = _container_inventory(conn, audit_id)
+        except DistroError as exc:
+            infos = []
+            metadata_properties.append(
+                {
+                    "name": "perquisition:container_inventory",
+                    "value": f"unavailable: {exc}",
+                }
+            )
+        for info in infos:
             if info["id"] != container:
                 continue
             if info["name"]:
@@ -260,7 +375,9 @@ def purl_for(record: dict[str, Any], distro_id: str) -> str | None:
     return purl
 
 
-def _component(record: dict[str, Any], distro_id: str, version_id: str) -> dict[str, Any]:
+def _component(
+    record: dict[str, Any], distro_id: str, version_id: str
+) -> dict[str, Any]:
     purl = purl_for(record, distro_id)
     component: dict[str, Any] = {
         "type": "library",
@@ -271,11 +388,15 @@ def _component(record: dict[str, Any], distro_id: str, version_id: str) -> dict[
     if purl is not None:
         component["purl"] = purl
 
-    properties = [{"name": "perquisition:manager", "value": record.get("manager") or ""}]
+    properties = [
+        {"name": "perquisition:manager", "value": record.get("manager") or ""}
+    ]
     if record.get("status"):
         properties.append({"name": "perquisition:status", "value": record["status"]})
     if record.get("container"):
-        properties.append({"name": "perquisition:container", "value": record["container"]})
+        properties.append(
+            {"name": "perquisition:container", "value": record["container"]}
+        )
     if purl is None:
         reason = (
             "no purl scheme for manager " + repr(record.get("manager"))

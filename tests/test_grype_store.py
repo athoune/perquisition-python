@@ -3,25 +3,24 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
-
-from perquisition.db import DatabaseError, create_schema, record_grype_run
 from conftest import AUDIT_ID, REPORT_FIXTURE
 
-META = dict(
-    distro="debian:12",
-    report_distro="debian:12",
-    grype_version="0.122.1",
-    db_schema="v6.1.10",
-    db_built="2026-11-27T06:22:11Z",
-    config_sha256="a" * 64,
-    sbom_path="fixtures/sbom.json",
-    sbom_sha256="b" * 64,
-    report_path="fixtures/report.json",
-    report_sha256="c" * 64,
-)
+from perquisition.db import DatabaseError, create_schema, record_grype_run
+
+META = {
+    "distro": "debian:12",
+    "report_distro": "debian:12",
+    "grype_version": "0.122.1",
+    "db_schema": "v6.1.10",
+    "db_built": "2026-11-27T06:22:11Z",
+    "config_sha256": "a" * 64,
+    "sbom_path": "fixtures/sbom.json",
+    "sbom_sha256": "b" * 64,
+    "report_path": "fixtures/report.json",
+    "report_sha256": "c" * 64,
+}
 
 
 def _report() -> dict:
@@ -55,7 +54,9 @@ def test_severities_and_fixes_are_queryable(conn) -> None:
 
     # fix_versions is JSON on purpose: the report's own array, queryable.
     sample = next(
-        m for m in report["matches"] if m["vulnerability"].get("fix", {}).get("versions")
+        m
+        for m in report["matches"]
+        if m["vulnerability"].get("fix", {}).get("versions")
     )
     row = conn.execute(
         "SELECT fix_versions FROM vulnerability WHERE vuln_id = ? AND package_name = ?",
@@ -78,9 +79,7 @@ def test_replays_keep_their_history(conn) -> None:
     report = _report()
     assert record_grype_run(conn, AUDIT_ID, report=report, **META) == 1
     assert record_grype_run(conn, AUDIT_ID, report=report, **META) == 2
-    runs = conn.execute(
-        "SELECT run, matches FROM grype_run ORDER BY run"
-    ).fetchall()
+    runs = conn.execute("SELECT run, matches FROM grype_run ORDER BY run").fetchall()
     assert [r["run"] for r in runs] == [1, 2]
     assert conn.execute("SELECT COUNT(*) FROM vulnerability").fetchone()[0] == (
         2 * len(report["matches"])

@@ -7,6 +7,7 @@ import sqlite3
 from pathlib import Path
 
 from conftest import AUDIT_ID, FIXTURE, REPORT_FIXTURE, add_container
+
 from perquisition.cli import main
 
 
@@ -25,9 +26,7 @@ def _second_audit(tmp_path: Path) -> Path:
     return path
 
 
-def test_grype_end_to_end(
-    fake_grype, tmp_path, capsys, monkeypatch
-) -> None:
+def test_grype_end_to_end(fake_grype, tmp_path, capsys, monkeypatch) -> None:
     # The fake scans with the real committed report, so the echo (debian:12),
     # the descriptor and the matches are all genuine grype output.
     monkeypatch.setenv("FAKE_GRYPE_REPORT", str(REPORT_FIXTURE))
@@ -72,7 +71,9 @@ def test_replay_increments_the_run(fake_grype, tmp_path, capsys, monkeypatch) ->
     assert [r[0] for r in runs] == [1, 2]
 
 
-def test_two_audits_need_an_explicit_choice(fake_grype, tmp_path, capsys, monkeypatch) -> None:
+def test_two_audits_need_an_explicit_choice(
+    fake_grype, tmp_path, capsys, monkeypatch
+) -> None:
     monkeypatch.setenv("FAKE_GRYPE_REPORT", str(REPORT_FIXTURE))
     db = _loaded_db(tmp_path, capsys)
     assert main(["load", str(_second_audit(tmp_path)), "--db", str(db)]) == 0
@@ -80,7 +81,11 @@ def test_two_audits_need_an_explicit_choice(fake_grype, tmp_path, capsys, monkey
 
     assert main(["grype", "--db", str(db)]) == 1
     err = capsys.readouterr().err
-    assert "--audit" in err and AUDIT_ID in err and "00000000-0000-4000-8000-000000000002" in err
+    assert (
+        "--audit" in err
+        and AUDIT_ID in err
+        and "00000000-0000-4000-8000-000000000002" in err
+    )
 
     assert main(["grype", "--db", str(db), "--audit", AUDIT_ID]) == 0
     capsys.readouterr()
@@ -123,9 +128,7 @@ def test_scan_failure_stores_nothing_but_keeps_the_sbom(
     assert (db.parent / "audit-grype" / f"sbom-{AUDIT_ID}-host.json").exists()
 
 
-def test_malformed_distro_flag_is_usage_shaped(
-    fake_grype, tmp_path, capsys
-) -> None:
+def test_malformed_distro_flag_is_usage_shaped(fake_grype, tmp_path, capsys) -> None:
     db = _loaded_db(tmp_path, capsys)
     capsys.readouterr()
     assert main(["grype", "--db", str(db), "--distro", "debian12"]) == 1
@@ -191,8 +194,7 @@ def test_one_document_per_scope(fake_grype, tmp_path, capsys) -> None:
     conn = sqlite3.connect(db)
     try:
         scopes = [
-            row[0]
-            for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
+            row[0] for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
         ]
         runs = dict(
             conn.execute(
@@ -249,8 +251,7 @@ def test_container_distro_override_unblocks_the_scope(
     capsys.readouterr()
 
     assert (
-        main(["grype", "--db", str(db), "--container-distro", f"{cid}=debian:12"])
-        == 0
+        main(["grype", "--db", str(db), "--container-distro", f"{cid}=debian:12"]) == 0
     )
     out = capsys.readouterr().out
     assert f"run 2 scope container:{cid}:" in out
@@ -258,8 +259,7 @@ def test_container_distro_override_unblocks_the_scope(
     conn = sqlite3.connect(db)
     try:
         scopes = [
-            row[0]
-            for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
+            row[0] for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
         ]
     finally:
         conn.close()

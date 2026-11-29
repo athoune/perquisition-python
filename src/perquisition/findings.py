@@ -49,11 +49,13 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field as dataclass_field
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from datetime import date, datetime
-from typing import Any, Iterable, Mapping
+from typing import Any
 
-from .view import AuditView, CAUSE_KINDS, NotEvaluable
+from .view import CAUSE_KINDS, AuditView, NotEvaluable
 
 # The document shape is versioned too: a reader that does not know this number
 # refuses the document rather than guessing which fields to trust.
@@ -151,20 +153,34 @@ class Finding:
         word. The same invariants are enforced here and in `validate_document`,
         so the two entry points cannot disagree.
         """
-        _ensure(bool(self.evidence), "a finding needs at least one evidence pointer", "$.evidence")
+        _ensure(
+            bool(self.evidence),
+            "a finding needs at least one evidence pointer",
+            "$.evidence",
+        )
         for index, item in enumerate(self.evidence):
             _check_evidence_form(item, f"$.evidence[{index}]")
-        _ensure(self.outcome in OUTCOMES, f"unknown outcome {self.outcome!r}", "$.outcome")
+        _ensure(
+            self.outcome in OUTCOMES, f"unknown outcome {self.outcome!r}", "$.outcome"
+        )
         if self.outcome == "violation":
             _ensure(self.cause is None, "a violation carries no cause", "$.cause")
-            _ensure(self.severity in SEVERITIES, f"unknown severity {self.severity!r}", "$.severity")
+            _ensure(
+                self.severity in SEVERITIES,
+                f"unknown severity {self.severity!r}",
+                "$.severity",
+            )
             _ensure(
                 self.confidence in CONFIDENCES,
                 f"unknown confidence {self.confidence!r}",
                 "$.confidence",
             )
         else:
-            _ensure(self.cause is not None, "a not_evaluated finding needs a cause", "$.cause")
+            _ensure(
+                self.cause is not None,
+                "a not_evaluated finding needs a cause",
+                "$.cause",
+            )
             _ensure(
                 self.severity == "unknown" and self.confidence == "exact",
                 "a not_evaluated finding carries no severity and no confidence: "
@@ -183,7 +199,7 @@ class Finding:
         evidence: Iterable[Any],
         severity: str,
         confidence: str = "exact",
-    ) -> "Finding":
+    ) -> Finding:
         return cls(
             rule=rule,
             subject=subject,
@@ -203,7 +219,7 @@ class Finding:
         message: str,
         evidence: Iterable[Any],
         cause: NotEvaluable | Mapping[str, Any],
-    ) -> "Finding":
+    ) -> Finding:
         raw = cause.to_cause() if isinstance(cause, NotEvaluable) else cause
         return cls(
             rule=rule,
@@ -269,9 +285,7 @@ class Coverage:
             validate_cause(cause, "$.causes")
 
     @classmethod
-    def ran(
-        cls, *, rule: str, satisfied: int, violations: int = 0
-    ) -> "Coverage":
+    def ran(cls, *, rule: str, satisfied: int, violations: int = 0) -> Coverage:
         return cls(
             rule=rule,
             evaluated=satisfied + violations,
@@ -283,7 +297,7 @@ class Coverage:
     @classmethod
     def could_not_run(
         cls, *, rule: str, causes: Iterable[NotEvaluable | Mapping[str, Any]]
-    ) -> "Coverage":
+    ) -> Coverage:
         typed = tuple(
             c.to_cause() if isinstance(c, NotEvaluable) else dict(c) for c in causes
         )
@@ -345,7 +359,9 @@ class FindingsDocument:
         finished, and the message would arrive as "invalid document" instead of
         as the one field that is wrong.
         """
-        _ensure(self.contract == CONTRACT, f"unknown contract {self.contract}", "$.contract")
+        _ensure(
+            self.contract == CONTRACT, f"unknown contract {self.contract}", "$.contract"
+        )
         _require_str(self.audit_id, "$.audit_id")
         _require_rule_id(self.analyser_id, "$.analyser.id")
         _require_str(self.analyser_version, "$.analyser.version")
@@ -395,7 +411,7 @@ class FindingsDocument:
         envelope: Mapping[str, Any] | None = None,
         *,
         allow_future_snapshots: bool = False,
-    ) -> "FindingsDocument":
+    ) -> FindingsDocument:
         """Check this document against §3.4 and return it.
 
         Passing `self` back keeps the two entry points (`validate_document` and
@@ -440,7 +456,9 @@ def _ensure(condition: bool, message: str, path: str) -> None:
 
 
 def _require_str(value: Any, path: str, minimum: int = 1) -> str:
-    _ensure(isinstance(value, str), f"must be a string, got {type(value).__name__}", path)
+    _ensure(
+        isinstance(value, str), f"must be a string, got {type(value).__name__}", path
+    )
     _ensure(len(value) >= minimum, "must not be empty", path)
     return value
 
@@ -473,7 +491,11 @@ def _require_keys(
 
 def _ensure_rule(rule: Any) -> None:
     """`<domain>/<slug>`, the one place a rule id is checked."""
-    _ensure(isinstance(rule, str) and bool(rule), "rule must be a non-empty string", "$.rule")
+    _ensure(
+        isinstance(rule, str) and bool(rule),
+        "rule must be a non-empty string",
+        "$.rule",
+    )
     _ensure(
         bool(_RULE_ID.match(rule)),
         f"{rule!r} is not <domain>/<slug>: a rule id is part of the report's "
@@ -513,11 +535,15 @@ def validate_cause(cause: Any, path: str = "$.cause") -> dict[str, Any]:
         if "code" in cause:
             _require_str(cause["code"], f"{path}.code")
     elif kind == "probe_version":
-        _require_keys(cause, {"kind", "required", "found"}, {"kind", "required", "found"}, path)
+        _require_keys(
+            cause, {"kind", "required", "found"}, {"kind", "required", "found"}, path
+        )
         _require_str(cause["required"], f"{path}.required")
         _require_str(cause["found"], f"{path}.found")
     elif kind in ("snapshot", "observation"):
-        _require_keys(cause, {"kind", "name", "reason"}, {"kind", "name", "reason"}, path)
+        _require_keys(
+            cause, {"kind", "name", "reason"}, {"kind", "name", "reason"}, path
+        )
         _require_str(cause["name"], f"{path}.name")
         _require_str(cause["reason"], f"{path}.reason")
     else:  # field
@@ -555,9 +581,9 @@ def _audit_date(envelope: AuditView, path: str) -> date:
         path,
     )
     try:
-        # The probe writes RFC 3339 UTC (`…Z`); `fromisoformat` only learned `Z`
-        # in 3.11, and this package supports 3.11, so normalise explicitly.
-        return datetime.fromisoformat(str(finished).replace("Z", "+00:00")).date()
+        # The probe writes RFC 3339 UTC (`…Z`), which `fromisoformat` parses
+        # directly since 3.11 — the floor of this package (SPECS §10.3).
+        return datetime.fromisoformat(str(finished)).date()
     except ValueError as exc:
         raise FindingsError(
             f"audit.finished_at {finished!r} is not ISO-8601: {exc}",
@@ -594,7 +620,8 @@ def _validate_observation(entry: Any, path: str) -> dict[str, Any]:
     try:
         # A timestamp, not a date: a measurement is taken at an instant, and a
         # report that says "scanned on 2026-11-29" is hiding the hour it needed.
-        datetime.fromisoformat(at.replace("Z", "+00:00"))
+        # The probe's `…Z` parses natively since 3.11, this package's floor.
+        datetime.fromisoformat(at)
     except ValueError as exc:
         raise FindingsError(
             f"{at!r} is not an ISO-8601 timestamp: {exc}", path=f"{path}.at"
@@ -675,7 +702,11 @@ def _evidence_key(item: Any) -> str:
 
 
 def _finding_key(finding: Finding) -> tuple[str, str, tuple[str, ...]]:
-    return (finding.rule, finding.subject, tuple(_evidence_key(i) for i in finding.evidence))
+    return (
+        finding.rule,
+        finding.subject,
+        tuple(_evidence_key(i) for i in finding.evidence),
+    )
 
 
 def _validate_finding(
@@ -880,11 +911,17 @@ def validate_document(
         {"schema_version", "probe_version"},
         "$.envelope",
     )
-    schema_version = _require_str(provenance["schema_version"], "$.envelope.schema_version")
-    probe_version = _require_str(provenance["probe_version"], "$.envelope.probe_version")
+    schema_version = _require_str(
+        provenance["schema_version"], "$.envelope.schema_version"
+    )
+    probe_version = _require_str(
+        provenance["probe_version"], "$.envelope.probe_version"
+    )
 
     raw_snapshots = document["snapshots"]
-    _ensure(isinstance(raw_snapshots, list), "snapshots must be an array", "$.snapshots")
+    _ensure(
+        isinstance(raw_snapshots, list), "snapshots must be an array", "$.snapshots"
+    )
     snapshots = [
         _validate_snapshot(snapshot, f"$.snapshots[{index}]")
         for index, snapshot in enumerate(raw_snapshots)
@@ -907,7 +944,11 @@ def validate_document(
         # one place where "which audit did you judge" can still be caught.
         for pointer, claimed, label in (
             ("/audit/id", audit_id, ("$.audit_id", "audit id")),
-            ("/probe/version", probe_version, ("$.envelope.probe_version", "probe version")),
+            (
+                "/probe/version",
+                probe_version,
+                ("$.envelope.probe_version", "probe version"),
+            ),
             (
                 "/schema_version",
                 schema_version,

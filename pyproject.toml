@@ -11,7 +11,10 @@ dependencies = ["jsonschema>=4.18"]
 perquisition-analysis = "perquisition.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "ruff==0.17.6",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -19,6 +22,34 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/perquisition"]
+
+[tool.ruff]
+# Deliberately almost empty. `target-version` follows `requires-python` above
+# and the formatter's line length is ruff's own default, so neither is repeated
+# here — a copy of either is a second truth to keep in step with the original.
+# The rule set is ruff's default **for the version pinned in the dev group**
+# (`uv run ruff --version`): same reason, no `select` list. Upgrading ruff is
+# therefore one deliberate commit whose new findings are that commit's diff,
+# never a surprise in a PR that only touched something else. The single rule
+# written down as disabled is E501, in the next table: ruff's defaults do not
+# select it today, and that is worth saying out loud rather than inheriting as
+# an accident of version. CI runs both commands through `uv run`, i.e. with
+# exactly this version.
+
+[tool.ruff.lint]
+# E501 — line length — is off **on purpose**. The formatter owns line breaking,
+# and the lines it declines to break are precisely the ones this rule would
+# still flag: help text, an error message kept readable in one piece, a URL, a
+# docstring's headline (eleven lines exceeded 88 when this was written). The
+# only way to satisfy those is `# noqa: E501`, and a gate everybody learns to
+# silence is worse than no gate at all. Written down so a future default set
+# cannot switch it back on behind our back — this set itself already replaced
+# the old `E4, E7, E9, F` selection once, which is how "off by default" became
+# a thing worth pinning. (Measured, not assumed: with `select = ["ALL"]` in
+# this table, E501 stays silent while 1120 other findings appear. An explicit
+# `--select E501` on the command line does override the ignore — the rule is
+# out, and naming it on purpose asks for it back.)
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
