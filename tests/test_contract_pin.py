@@ -20,6 +20,8 @@ import json
 import re
 from pathlib import Path
 
+from perquisition.semver import parse
+
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "tests" / "fixtures" / "UPSTREAM"
 README = ROOT / "README.md"
@@ -93,6 +95,39 @@ def test_newest_row_is_the_vendored_tag() -> None:
     assert series(rows[0][0]) == series(tag), (
         f"UPSTREAM says {tag}, the newest README row says {rows[0][0]}: "
         "a refresh without its row, or a row without its tag"
+    )
+
+
+def test_the_vendored_fixture_was_built_by_the_vendored_release() -> None:
+    # The third document of the three: `UPSTREAM` names the release vendored,
+    # the two tables name the pair tested, and the fixture must name the *build*
+    # that produced its facts. Without that, the claim rests on an artifact
+    # nobody can trace — and the probe hands `go run` the placeholders
+    # `0.0.0-dev` / `unknown`, which is what its published fixture used to
+    # carry. 0.0.0-dev sorts below every release by design (the envelope schema
+    # says so), so every `probe.version >= …` rule in this library, and every
+    # analyser's `requires`, rejects the project's own reference audit.
+    #
+    # Red here means "refresh pending", not "a bug in this library": the probe
+    # now regenerates its fixture with `make fixture` (a stamped build, gated by
+    # its own TestFixturesCarryAReleaseIdentity), the fix ships with the next
+    # probe tag — a tag is never moved — and `tools/refresh-upstream` on that
+    # tag is what turns this green. Until then this test is the loud half of
+    # the half-refresh alarm.
+    tag, _ = upstream()
+    probe = json.loads(FIXTURE.read_text(encoding="utf-8"))["probe"]
+    version = probe["version"]
+    assert not version.startswith("0.0.0-dev"), (
+        f"the vendored fixture says probe.version {version!r} (commit "
+        f"{probe.get('commit')!r}): it was built without the probe's ldflags, "
+        "so no `probe.version >= …` rule in this library accepts it. The probe "
+        "fixes this with `make fixture`; this repository then needs "
+        "`tools/refresh-upstream vX.Y` on the tag that carries it"
+    )
+    parsed = parse(version)
+    assert (parsed.major, parsed.minor) == series(tag), (
+        f"the fixture was built by probe {version}, UPSTREAM vendors {tag}: "
+        "the vendored artifact and the vendored tag name different releases"
     )
 
 
