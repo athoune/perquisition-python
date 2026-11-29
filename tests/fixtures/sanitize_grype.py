@@ -42,7 +42,11 @@ def main() -> int:
     report = scrub(json.loads(report_path.read_text()))
     # The committed pair must reference itself: the SBOM is renamed below, so
     # the report points at the path where it actually lives in the repository.
-    report["source"]["target"] = "analysis/tests/fixtures/sbom-debian12.json"
+    # `tests/fixtures/…`, not the probe's old `analysis/…`: this package was
+    # moved out of the probe repository, and a fixture naming a path nobody has
+    # is the same lie the probe's published fixture told (its own test now
+    # refuses it — this line was the last place that carried it here).
+    report["source"]["target"] = "tests/fixtures/sbom-debian12.json"
 
     (out / "grype-report-debian12.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

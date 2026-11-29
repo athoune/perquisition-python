@@ -7,14 +7,20 @@
       {
         "vendor": "perquisition",
         "name": "perquisition-analysis",
-        "version": "0.1.0"
+        "version": "0.6.0"
       }
     ],
     "component": {
       "type": "operating-system",
       "name": "debian",
       "version": "12"
-    }
+    },
+    "properties": [
+      {
+        "name": "perquisition:scope",
+        "value": "host"
+      }
+    ]
   },
   "components": [
     {

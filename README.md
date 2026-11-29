@@ -21,7 +21,7 @@ schema being executed** — there is no second hand-written description of the
 envelope to drift from it.
 
 ```sh
-tools/refresh-upstream v0.3     # the only supported way to change the copies
+tools/refresh-upstream v0.6.1   # the only supported way to change the copies
 ```
 
 While the probe repository is private, that command needs a token with `repo`
@@ -276,7 +276,7 @@ schema moves:
 
 ```sh
 # the normal path: the fixture published with a probe release
-tools/refresh-upstream v0.5
+tools/refresh-upstream v0.6.1
 
 # a local fixture, for a case the published one does not cover.
 # Needs the released `perquisition` binary on PATH, not its source tree.
@@ -292,12 +292,14 @@ docker run --rm -v "$PWD/bin/perquisition:/p:ro" debian:bookworm-slim \
     > tests/fixtures/audit-ip.json
 
 # audit-accounts.json: the accounts collector (probe SPECS §6.20) over the
-# committed root. Neither the published fixture nor the released binary has
-# that collector yet, so this one comes from a source build of the probe made
-# with `make bin/perquisition` — which is what puts the build's commit in
-# `probe.commit`, so the fixture says which source produced these facts and a
-# `go run` placeholder cannot be committed by accident.
-probe/perquisition --root tests/fixtures/root --sample 0 --pretty \
+# committed root, built AT THE RELEASED TAG so its identity is a release:
+#   git -C ../perquisition checkout v0.6.1   # main is the tag right after release
+#   make -C ../perquisition build            # ldflags stamp version and commit
+# `--version` must say 0.6.1 before this is committed: `go run` stamps
+# buildinfo's placeholders (0.0.0-dev / unknown), and no `probe.version >= …`
+# rule in this library accepts them — test_accounts_fixture holds the commit.
+make -C ../perquisition build
+../perquisition/bin/perquisition --root tests/fixtures/root --sample 0 --pretty \
     | python3 tests/fixtures/sanitize.py --id 00000000-0000-4000-8000-000000000003 \
     > tests/fixtures/audit-accounts.json
 
@@ -321,6 +323,13 @@ sanitizer strips host identity (hostname, machine_id, boot_id, absolute root
 path) — an audit is confidential, fixture or not. Regenerate and commit the
 diff after any envelope change, and never hand-write an envelope.
 
+What it deliberately keeps is the `probe` block: every fixture here names the
+build that produced it — `probe.version` stamped by the probe's ldflags and
+`probe.commit` the source, because `0.0.0-dev` / `unknown` (what `go run`
+stamps) is an audit no `probe.version >= …` rule accepts, including the ones
+this library's own consumers write. The pin test holds the vendored fixture to
+it; each side-fixture's test holds its own.
+
 `audit-ip.json` is the second fixture, and it exists for one reason: a suite
 that only ever loads v0.2 audits would call v0.3 support a claim. It carries a
 live `ip` result (`partial`, nine notes) and the sixteen-collector set, and
@@ -330,26 +339,29 @@ nullable `dev`, nothing nested under an interface — against it.
 `audit-accounts.json` is the third fixture, for the same reason one level
 down: `audit-ip.json` predates the `accounts` collector (probe SPECS §6.20),
 so a suite that only loads the first two would call "this library reads the
-container posture facts" a claim. It is an offline run over the same root, so
-its `results.accounts` is complete — eight users sorted by uid, the `docker`
+container posture facts" a claim. It is an offline run over the same root by
+probe **0.6.1 at its tag** — stamped `probe.version`/`probe.commit`, and
+`test_accounts_fixture` refuses a commit-less one — so its `results.accounts`
+is complete: eight users sorted by uid, the `docker`
 group's members, all three sources named with relative paths — while every
 runtime collector degrades exactly as §4 says it must.
 `test_accounts_fixture.py` holds that shape, tri-state lock state included:
 `false` for a hash, `true` for the shadow file's own `!`/`*`, and `null` for
 the account the shadow does not name, with a note that says which one.
 
-`audit-supervisors.json` is the fourth, for the same reason a third time:
-`audit-accounts.json` was built before probe v0.5, so a suite that only loads
-the first three would call "this library reads v0.5 audits" a claim. It is an
-offline run over the same root by probe **0.5.0 at the `v0.5` tag**
-(`probe.commit` names the tag's commit), carrying the twenty-collector set:
-`supervisors` answers `ok` with an empty `supervisors[]`, eleven `config`
-sources in `sources[]` — every one `absent`, none of them absolute — and the
-note that says *why* the list is empty (`--root` never consults runtime
-markers: our limit, not the image's).
-`test_supervisors_fixture.py` holds that shape, provenance included: the
-fixture's `probe_version` must be the series `UPSTREAM` records, or the row
-"v0.5 ↔ 0.5.x" would be a claim with no audit behind it.
+`audit-supervisors.json` is the fourth, and what it exists for follows the
+table rather than the collector count: a row is a claim about a pair that ran,
+so the `| v0.5 | 0.5.x |` row needs an audit of *that* probe to stand on — an
+audit from a newer probe says nothing about an older row. It is an offline run
+over the same root by probe **0.5.0 at the `v0.5` tag** (`probe.commit` names
+the tag's commit), carrying the twenty-collector set v0.5 shipped — v0.6's
+twenty-first is absent on purpose: `supervisors` answers `ok` with an empty
+`supervisors[]`, eleven `config` sources in `sources[]` — every one `absent`,
+none of them absolute — and the note that says *why* the list is empty
+(`--root` never consults runtime markers: our limit, not the image's).
+`test_supervisors_fixture.py` holds that shape *and* that row: it asserts a
+table row exists for the fixture's own series, and a `probe.commit` that names
+a source — a row without an artifact, or an artifact without a source, fails.
 
 `sbom-debian12.json` and `grype-report-debian12.json` are a real grype run
 against that audit (needs grype + `grype db update`): the SBOM is

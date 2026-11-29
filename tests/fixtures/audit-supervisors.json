@@ -4,15 +4,15 @@
     "name": "perquisition",
     "version": "0.5.0",
     "commit": "f42e1a0",
-    "built_at": "2026-11-29T18:56:54Z",
+    "built_at": "2026-11-29T20:42:50Z",
     "config_sha256": "d0396298656bf76b188a331405d2622d0d56107f02e70bbc15872a7019d7911e"
   },
   "audit": {
     "id": "00000000-0000-4000-8000-000000000004",
     "mode": "offline",
-    "started_at": "2026-11-29T18:57:13.315Z",
-    "finished_at": "2026-11-29T18:57:13.317Z",
-    "duration_ms": 2,
+    "started_at": "2026-11-29T20:43:14.451Z",
+    "finished_at": "2026-11-29T20:43:14.455Z",
+    "duration_ms": 4,
     "hostname": "fixture",
     "machine_id": null,
     "boot_id": null,
@@ -48,7 +48,7 @@
     },
     "sample_window_ms": 0,
     "peak_rss_bytes": null,
-    "root": "analysis/tests/fixtures/root",
+    "root": "tests/fixtures/root",
     "requested": [
       "accounts",
       "ansible",

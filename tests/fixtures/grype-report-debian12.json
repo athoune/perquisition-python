@@ -26,8 +26,8 @@
           {
             "cve": "CVE-2024-5535",
             "epss": 0.08044,
-            "percentile": 0.95555,
-            "date": "2026-11-26"
+            "percentile": 0.9556,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -102,8 +102,8 @@
             {
               "cve": "CVE-2024-5535",
               "epss": 0.08044,
-              "percentile": 0.95555,
-              "date": "2026-11-26"
+              "percentile": 0.9556,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -179,8 +179,8 @@
           {
             "cve": "CVE-2025-15467",
             "epss": 0.07043,
-            "percentile": 0.94961,
-            "date": "2026-11-26"
+            "percentile": 0.94958,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -297,8 +297,8 @@
             {
               "cve": "CVE-2025-15467",
               "epss": 0.07043,
-              "percentile": 0.94961,
-              "date": "2026-11-26"
+              "percentile": 0.94958,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -380,8 +380,8 @@
           {
             "cve": "CVE-2024-9143",
             "epss": 0.07492,
-            "percentile": 0.95242,
-            "date": "2026-11-26"
+            "percentile": 0.95241,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -458,8 +458,8 @@
             {
               "cve": "CVE-2024-9143",
               "epss": 0.07492,
-              "percentile": 0.95242,
-              "date": "2026-11-26"
+              "percentile": 0.95241,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -517,147 +517,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2024-4741",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2024-4741",
-        "namespace": "debian:distro:debian:12",
-        "severity": "Critical",
-        "urls": [],
-        "description": "Issue summary: Calling the OpenSSL API function SSL_free_buffers may cause memory to be accessed that was previously freed in some situations  Impact summary: A use after free can have a range of potential consequences such as the corruption of valid data, crashes or execution of arbitrary code. However, only applications that directly call the SSL_free_buffers function are affected by this issue. Applications that do not call this function are not vulnerable. Our investigations indicate that this function is rarely used by applications.  The SSL_free_buffers function is used to free the internal OpenSSL buffer used when processing an incoming record from the network. The call is only expected to succeed if the buffer is not currently in use. However, two scenarios have been identified where the buffer is freed even when still in use.  The first scenario occurs where a record header has been received from the network and processed by OpenSSL, but the full record body has not yet arrived. In this case calling SSL_free_buffers will succeed even though a record has only been partially processed and the buffer is still in use.  The second scenario occurs where a full record containing application data has been received and processed by OpenSSL but the application has only read part of this data. Again a call to SSL_free_buffers will succeed even though the buffer is still in use.  While these scenarios could occur accidentally during normal operation a malicious attacker could attempt to engineer a stituation where this occurs. We are not aware of this issue being actively exploited.  The FIPS modules in 3.3, 3.2, 3.1 and 3.0 are not affected by this issue.",
-        "cvss": [
-          {
-            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-            "type": "Secondary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-            "metrics": {
-              "baseScore": 9.8,
-              "exploitabilityScore": 3.9,
-              "impactScore": 5.9
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2024-4741",
-            "epss": 0.04636,
-            "percentile": 0.92485,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2024-4741",
-            "cwe": "CWE-416",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.14-1~deb12u1"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.14-1~deb12u1",
-              "date": "2026-02-27",
-              "kind": "first-observed"
-            }
-          ]
-        },
-        "advisories": [],
-        "risk": 4.35784
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2024-4741",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2024-4741",
-          "namespace": "nvd:cpe",
-          "severity": "Critical",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/704f725b96aa373ee45ecfb23f6abfe8be8d9177",
-            "https://github.com/openssl/openssl/commit/b3f0eb0a295f58f16ba43ba99dad70d4ee5c437d",
-            "https://github.com/openssl/openssl/commit/c88c3de51020c37e8706bf7a682a162593053aac",
-            "https://github.com/openssl/openssl/commit/e5093133c35ca82874ad83697af76f4b0f7e3bd8",
-            "https://github.openssl.org/openssl/extended-releases/commit/f7a045f3143fc6da2ee66bf52d8df04829590dd4",
-            "https://www.openssl.org/news/secadv/20240528.txt",
-            "https://lists.debian.org/debian-lts-announce/2024/10/msg00033.html",
-            "https://lists.debian.org/debian-lts-announce/2024/11/msg00000.html",
-            "https://security.netapp.com/advisory/ntap-20240621-0004/"
-          ],
-          "description": "Issue summary: Calling the OpenSSL API function SSL_free_buffers may cause\nmemory to be accessed that was previously freed in some situations\n\nImpact summary: A use after free can have a range of potential consequences such\nas the corruption of valid data, crashes or execution of arbitrary code.\nHowever, only applications that directly call the SSL_free_buffers function are\naffected by this issue. Applications that do not call this function are not\nvulnerable. Our investigations indicate that this function is rarely used by\napplications.\n\nThe SSL_free_buffers function is used to free the internal OpenSSL buffer used\nwhen processing an incoming record from the network. The call is only expected\nto succeed if the buffer is not currently in use. However, two scenarios have\nbeen identified where the buffer is freed even when still in use.\n\nThe first scenario occurs where a record header has been received from the\nnetwork and processed by OpenSSL, but the full record body has not yet arrived.\nIn this case calling SSL_free_buffers will succeed even though a record has only\nbeen partially processed and the buffer is still in use.\n\nThe second scenario occurs where a full record containing application data has\nbeen received and processed by OpenSSL but the application has only read part of\nthis data. Again a call to SSL_free_buffers will succeed even though the buffer\nis still in use.\n\nWhile these scenarios could occur accidentally during normal operation a\nmalicious attacker could attempt to engineer a stituation where this occurs.\nWe are not aware of this issue being actively exploited.\n\nThe FIPS modules in 3.3, 3.2, 3.1 and 3.0 are not affected by this issue.",
-          "cvss": [
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-              "metrics": {
-                "baseScore": 9.8,
-                "exploitabilityScore": 3.9,
-                "impactScore": 5.9
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2024-4741",
-              "epss": 0.04636,
-              "percentile": 0.92485,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2024-4741",
-              "cwe": "CWE-416",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2024-4741",
-            "versionConstraint": "< 3.0.14-1~deb12u1 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.14-1~deb12u1"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2024-2511",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2024-2511",
         "namespace": "debian:distro:debian:12",
@@ -682,8 +541,8 @@
           {
             "cve": "CVE-2024-2511",
             "epss": 0.06572,
-            "percentile": 0.94598,
-            "date": "2026-11-26"
+            "percentile": 0.94604,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -752,8 +611,8 @@
             {
               "cve": "CVE-2024-2511",
               "epss": 0.06572,
-              "percentile": 0.94598,
-              "date": "2026-11-26"
+              "percentile": 0.94604,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -805,6 +664,336 @@
     },
     {
       "vulnerability": {
+        "id": "CVE-2026-45447",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-45447",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "urls": [],
+        "description": "Issue summary: A specially crafted PKCS#7 or S/MIME signed message could trigger a use-after-free during PKCS#7 signature verification.  Impact summary: A use-after-free may result in process crashes, heap corruption, or potentially remote code execution.  When processing a PKCS#7 or S/MIME signed message, if the SignedData digestAlgorithms field is present as an empty ASN.1 SET, OpenSSL may incorrectly free a caller-owned BIO during PKCS7_verify(). A subsequent use of the BIO by the calling application results in a use-after-free condition.  In the common case this occurs when the application later calls BIO_free() on the BIO originally passed to PKCS7_verify(). Depending on allocator behavior and application-specific BIO usage patterns, this may result in a crash or other memory corruption. In some application contexts this may potentially be exploitable for remote code execution.  Applications that process PKCS#7 or S/MIME signed messages using OpenSSL PKCS#7 APIs may be affected. Applications using the CMS APIs for this processing are not affected.  The FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this issue, as the affected code is outside the OpenSSL FIPS module boundary.",
+        "cvss": [
+          {
+            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+            "type": "Secondary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "metrics": {
+              "baseScore": 8.1,
+              "exploitabilityScore": 2.3,
+              "impactScore": 5.9
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2026-45447",
+            "epss": 0.04002,
+            "percentile": 0.91319,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2026-45447",
+            "cwe": "CWE-416",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          },
+          {
+            "cve": "CVE-2026-45447",
+            "cwe": "CWE-825",
+            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.20-1~deb12u2"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.20-1~deb12u2",
+              "date": "2026-06-09",
+              "kind": "advisory"
+            }
+          ]
+        },
+        "advisories": [
+          {
+            "id": "DSA-6335-1",
+            "link": "https://security-tracker.debian.org/tracker/DSA-6335-1"
+          }
+        ],
+        "risk": 3.12156
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2026-45447",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-45447",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/3aad5eb7af4de4ee0633c30a8541a54d9bbde63c",
+            "https://github.com/openssl/openssl/commit/7d4a980c62258c5910cc883936e0c8dbab4d75a8",
+            "https://github.com/openssl/openssl/commit/9dfd688ad2290fc5075cacbc9bf0c9a93eefed54",
+            "https://github.com/openssl/openssl/commit/a541ae8bfe849a30cc885e8780715c0f488e496c",
+            "https://github.com/openssl/openssl/commit/c505d7559da5d5f9f2c3913c6883a5562ce7273e",
+            "https://openssl-library.org/news/secadv/20260609.txt",
+            "https://access.redhat.com/errata/RHSA-2026:25237",
+            "https://access.redhat.com/errata/RHSA-2026:25239",
+            "https://access.redhat.com/errata/RHSA-2026:26275",
+            "https://access.redhat.com/errata/RHSA-2026:26319",
+            "https://access.redhat.com/errata/RHSA-2026:29197",
+            "https://access.redhat.com/errata/RHSA-2026:34102",
+            "https://access.redhat.com/errata/RHSA-2026:35869",
+            "https://access.redhat.com/errata/RHSA-2026:36215",
+            "https://access.redhat.com/errata/RHSA-2026:36217",
+            "https://access.redhat.com/errata/RHSA-2026:39009",
+            "https://access.redhat.com/errata/RHSA-2026:39012",
+            "https://access.redhat.com/errata/RHSA-2026:39981",
+            "https://access.redhat.com/errata/RHSA-2026:44438",
+            "https://access.redhat.com/errata/RHSA-2026:47735",
+            "https://access.redhat.com/errata/RHSA-2026:47737",
+            "https://access.redhat.com/errata/RHSA-2026:58563",
+            "https://access.redhat.com/errata/RHSA-2026:58981",
+            "https://access.redhat.com/errata/RHSA-2026:59831",
+            "https://access.redhat.com/errata/RHSA-2026:66524",
+            "https://access.redhat.com/security/cve/CVE-2026-45447",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2481898",
+            "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-45447.json"
+          ],
+          "description": "Issue summary: A specially crafted PKCS#7 or S/MIME signed message could\ntrigger a use-after-free during PKCS#7 signature verification.\n\nImpact summary: A use-after-free may result in process crashes, heap\ncorruption, or potentially remote code execution.\n\nWhen processing a PKCS#7 or S/MIME signed message, if the SignedData\ndigestAlgorithms field is present as an empty ASN.1 SET, OpenSSL may\nincorrectly free a caller-owned BIO during PKCS7_verify(). A subsequent\nuse of the BIO by the calling application results in a use-after-free\ncondition.\n\nIn the common case this occurs when the application later calls\nBIO_free() on the BIO originally passed to PKCS7_verify(). Depending\non allocator behavior and application-specific BIO usage patterns, this\nmay result in a crash or other memory corruption. In some application\ncontexts this may potentially be exploitable for remote code execution.\n\nApplications that process PKCS#7 or S/MIME signed messages using OpenSSL\nPKCS#7 APIs may be affected. Applications using the CMS APIs for this\nprocessing are not affected.\n\nThe FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this\nissue, as the affected code is outside the OpenSSL FIPS module boundary.",
+          "cvss": [
+            {
+              "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "metrics": {
+                "baseScore": 8.1,
+                "exploitabilityScore": 2.3,
+                "impactScore": 5.9
+              },
+              "vendorMetadata": {}
+            },
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+              "metrics": {
+                "baseScore": 8.8,
+                "exploitabilityScore": 2.9,
+                "impactScore": 5.9
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2026-45447",
+              "epss": 0.04002,
+              "percentile": 0.91319,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2026-45447",
+              "cwe": "CWE-416",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            },
+            {
+              "cve": "CVE-2026-45447",
+              "cwe": "CWE-825",
+              "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-45447",
+            "versionConstraint": "< 3.0.20-1~deb12u2 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.20-1~deb12u2"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2024-4741",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2024-4741",
+        "namespace": "debian:distro:debian:12",
+        "severity": "Critical",
+        "urls": [],
+        "description": "Issue summary: Calling the OpenSSL API function SSL_free_buffers may cause memory to be accessed that was previously freed in some situations  Impact summary: A use after free can have a range of potential consequences such as the corruption of valid data, crashes or execution of arbitrary code. However, only applications that directly call the SSL_free_buffers function are affected by this issue. Applications that do not call this function are not vulnerable. Our investigations indicate that this function is rarely used by applications.  The SSL_free_buffers function is used to free the internal OpenSSL buffer used when processing an incoming record from the network. The call is only expected to succeed if the buffer is not currently in use. However, two scenarios have been identified where the buffer is freed even when still in use.  The first scenario occurs where a record header has been received from the network and processed by OpenSSL, but the full record body has not yet arrived. In this case calling SSL_free_buffers will succeed even though a record has only been partially processed and the buffer is still in use.  The second scenario occurs where a full record containing application data has been received and processed by OpenSSL but the application has only read part of this data. Again a call to SSL_free_buffers will succeed even though the buffer is still in use.  While these scenarios could occur accidentally during normal operation a malicious attacker could attempt to engineer a stituation where this occurs. We are not aware of this issue being actively exploited.  The FIPS modules in 3.3, 3.2, 3.1 and 3.0 are not affected by this issue.",
+        "cvss": [
+          {
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "metrics": {
+              "baseScore": 9.8,
+              "exploitabilityScore": 3.9,
+              "impactScore": 5.9
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2024-4741",
+            "epss": 0.03276,
+            "percentile": 0.89201,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2024-4741",
+            "cwe": "CWE-416",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.14-1~deb12u1"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.14-1~deb12u1",
+              "date": "2026-02-27",
+              "kind": "first-observed"
+            }
+          ]
+        },
+        "advisories": [],
+        "risk": 3.07944
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2024-4741",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2024-4741",
+          "namespace": "nvd:cpe",
+          "severity": "Critical",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/704f725b96aa373ee45ecfb23f6abfe8be8d9177",
+            "https://github.com/openssl/openssl/commit/b3f0eb0a295f58f16ba43ba99dad70d4ee5c437d",
+            "https://github.com/openssl/openssl/commit/c88c3de51020c37e8706bf7a682a162593053aac",
+            "https://github.com/openssl/openssl/commit/e5093133c35ca82874ad83697af76f4b0f7e3bd8",
+            "https://github.openssl.org/openssl/extended-releases/commit/f7a045f3143fc6da2ee66bf52d8df04829590dd4",
+            "https://www.openssl.org/news/secadv/20240528.txt",
+            "https://lists.debian.org/debian-lts-announce/2024/10/msg00033.html",
+            "https://lists.debian.org/debian-lts-announce/2024/11/msg00000.html",
+            "https://security.netapp.com/advisory/ntap-20240621-0004/"
+          ],
+          "description": "Issue summary: Calling the OpenSSL API function SSL_free_buffers may cause\nmemory to be accessed that was previously freed in some situations\n\nImpact summary: A use after free can have a range of potential consequences such\nas the corruption of valid data, crashes or execution of arbitrary code.\nHowever, only applications that directly call the SSL_free_buffers function are\naffected by this issue. Applications that do not call this function are not\nvulnerable. Our investigations indicate that this function is rarely used by\napplications.\n\nThe SSL_free_buffers function is used to free the internal OpenSSL buffer used\nwhen processing an incoming record from the network. The call is only expected\nto succeed if the buffer is not currently in use. However, two scenarios have\nbeen identified where the buffer is freed even when still in use.\n\nThe first scenario occurs where a record header has been received from the\nnetwork and processed by OpenSSL, but the full record body has not yet arrived.\nIn this case calling SSL_free_buffers will succeed even though a record has only\nbeen partially processed and the buffer is still in use.\n\nThe second scenario occurs where a full record containing application data has\nbeen received and processed by OpenSSL but the application has only read part of\nthis data. Again a call to SSL_free_buffers will succeed even though the buffer\nis still in use.\n\nWhile these scenarios could occur accidentally during normal operation a\nmalicious attacker could attempt to engineer a stituation where this occurs.\nWe are not aware of this issue being actively exploited.\n\nThe FIPS modules in 3.3, 3.2, 3.1 and 3.0 are not affected by this issue.",
+          "cvss": [
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "metrics": {
+                "baseScore": 9.8,
+                "exploitabilityScore": 3.9,
+                "impactScore": 5.9
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2024-4741",
+              "epss": 0.03276,
+              "percentile": 0.89201,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2024-4741",
+              "cwe": "CWE-416",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2024-4741",
+            "versionConstraint": "< 3.0.14-1~deb12u1 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.14-1~deb12u1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
         "id": "CVE-2023-5678",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2023-5678",
         "namespace": "debian:distro:debian:12",
@@ -829,8 +1018,8 @@
           {
             "cve": "CVE-2023-5678",
             "epss": 0.0435,
-            "percentile": 0.92,
-            "date": "2026-11-26"
+            "percentile": 0.92012,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -923,8 +1112,8 @@
             {
               "cve": "CVE-2023-5678",
               "epss": 0.0435,
-              "percentile": 0.92,
-              "date": "2026-11-26"
+              "percentile": 0.92012,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1006,8 +1195,8 @@
           {
             "cve": "CVE-2024-6119",
             "epss": 0.02845,
-            "percentile": 0.87409,
-            "date": "2026-11-26"
+            "percentile": 0.87428,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -1095,8 +1284,8 @@
             {
               "cve": "CVE-2024-6119",
               "epss": 0.02845,
-              "percentile": 0.87409,
-              "date": "2026-11-26"
+              "percentile": 0.87428,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1178,8 +1367,8 @@
           {
             "cve": "CVE-2026-28388",
             "epss": 0.02598,
-            "percentile": 0.86064,
-            "date": "2026-11-26"
+            "percentile": 0.86086,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -1258,8 +1447,8 @@
             {
               "cve": "CVE-2026-28388",
               "epss": 0.02598,
-              "percentile": 0.86064,
-              "date": "2026-11-26"
+              "percentile": 0.86086,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1335,8 +1524,8 @@
           {
             "cve": "CVE-2026-28389",
             "epss": 0.02529,
-            "percentile": 0.85627,
-            "date": "2026-11-26"
+            "percentile": 0.85647,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -1415,8 +1604,8 @@
             {
               "cve": "CVE-2026-28389",
               "epss": 0.02529,
-              "percentile": 0.85627,
-              "date": "2026-11-26"
+              "percentile": 0.85647,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1468,163 +1657,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2026-28390",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-28390",
-        "namespace": "debian:distro:debian:12",
-        "severity": "High",
-        "urls": [],
-        "description": "Issue summary: During processing of a crafted CMS EnvelopedData message with KeyTransportRecipientInfo a NULL pointer dereference can happen.  Impact summary: Applications that process attacker-controlled CMS data may crash before authentication or cryptographic operations occur resulting in Denial of Service.  When a CMS EnvelopedData message that uses KeyTransportRecipientInfo with RSA-OAEP encryption is processed, the optional parameters field of RSA-OAEP SourceFunc algorithm identifier is examined without checking for its presence. This results in a NULL pointer dereference if the field is missing.  Applications and services that call CMS_decrypt() on untrusted input (e.g., S/MIME processing or CMS-based protocols) are vulnerable.  The FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this issue, as the affected code is outside the OpenSSL FIPS module boundary.",
-        "cvss": [
-          {
-            "source": "nvd@nist.gov",
-            "type": "Primary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-            "metrics": {
-              "baseScore": 7.5,
-              "exploitabilityScore": 3.9,
-              "impactScore": 3.6
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2026-28390",
-            "epss": 0.02529,
-            "percentile": 0.85627,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2026-28390",
-            "cwe": "CWE-476",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.19-1~deb12u2"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.19-1~deb12u2",
-              "date": "2026-04-07",
-              "kind": "advisory"
-            }
-          ]
-        },
-        "advisories": [
-          {
-            "id": "DSA-6201-1",
-            "link": "https://security-tracker.debian.org/tracker/DSA-6201-1"
-          }
-        ],
-        "risk": 1.89675
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2026-28390",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-28390",
-          "namespace": "nvd:cpe",
-          "severity": "High",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/01194a8f1941115cd0383bfa91c736dd3993c8bc",
-            "https://github.com/openssl/openssl/commit/2e39b7a6993be445fddb9fbce316fa756e0397b6",
-            "https://github.com/openssl/openssl/commit/af2a5fecd3e71a29e7568f9c1453dec5cebbaff4",
-            "https://github.com/openssl/openssl/commit/ea7b4ea4f9f853521ba34830cbcadc970d2e0788",
-            "https://github.com/openssl/openssl/commit/fd2f1a6cf53b9ceeca723a001aa4b825d7c7ee75",
-            "https://openssl-library.org/news/secadv/20260407.txt",
-            "https://cert-portal.siemens.com/productcert/html/ssa-032379.html",
-            "https://cert-portal.siemens.com/productcert/html/ssa-265688.html"
-          ],
-          "description": "Issue summary: During processing of a crafted CMS EnvelopedData message\nwith KeyTransportRecipientInfo a NULL pointer dereference can happen.\n\nImpact summary: Applications that process attacker-controlled CMS data may\ncrash before authentication or cryptographic operations occur resulting in\nDenial of Service.\n\nWhen a CMS EnvelopedData message that uses KeyTransportRecipientInfo with\nRSA-OAEP encryption is processed, the optional parameters field of\nRSA-OAEP SourceFunc algorithm identifier is examined without checking\nfor its presence. This results in a NULL pointer dereference if the field\nis missing.\n\nApplications and services that call CMS_decrypt() on untrusted input\n(e.g., S/MIME processing or CMS-based protocols) are vulnerable.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this\nissue, as the affected code is outside the OpenSSL FIPS module boundary.",
-          "cvss": [
-            {
-              "source": "nvd@nist.gov",
-              "type": "Primary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-              "metrics": {
-                "baseScore": 7.5,
-                "exploitabilityScore": 3.9,
-                "impactScore": 3.6
-              },
-              "vendorMetadata": {}
-            },
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-              "metrics": {
-                "baseScore": 7.5,
-                "exploitabilityScore": 3.9,
-                "impactScore": 3.6
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2026-28390",
-              "epss": 0.02529,
-              "percentile": 0.85627,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2026-28390",
-              "cwe": "CWE-476",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2026-28390",
-            "versionConstraint": "< 3.0.19-1~deb12u2 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.19-1~deb12u2"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2024-0727",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2024-0727",
         "namespace": "debian:distro:debian:12",
@@ -1649,8 +1681,8 @@
           {
             "cve": "CVE-2024-0727",
             "epss": 0.03407,
-            "percentile": 0.89647,
-            "date": "2026-11-26"
+            "percentile": 0.89654,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -1737,8 +1769,8 @@
             {
               "cve": "CVE-2024-0727",
               "epss": 0.03407,
-              "percentile": 0.89647,
-              "date": "2026-11-26"
+              "percentile": 0.89654,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1820,8 +1852,8 @@
           {
             "cve": "CVE-2025-69420",
             "epss": 0.02356,
-            "percentile": 0.84458,
-            "date": "2026-11-26"
+            "percentile": 0.84482,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -1887,8 +1919,8 @@
             {
               "cve": "CVE-2025-69420",
               "epss": 0.02356,
-              "percentile": 0.84458,
-              "date": "2026-11-26"
+              "percentile": 0.84482,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -1940,195 +1972,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2026-45447",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-45447",
-        "namespace": "debian:distro:debian:12",
-        "severity": "High",
-        "urls": [],
-        "description": "Issue summary: A specially crafted PKCS#7 or S/MIME signed message could trigger a use-after-free during PKCS#7 signature verification.  Impact summary: A use-after-free may result in process crashes, heap corruption, or potentially remote code execution.  When processing a PKCS#7 or S/MIME signed message, if the SignedData digestAlgorithms field is present as an empty ASN.1 SET, OpenSSL may incorrectly free a caller-owned BIO during PKCS7_verify(). A subsequent use of the BIO by the calling application results in a use-after-free condition.  In the common case this occurs when the application later calls BIO_free() on the BIO originally passed to PKCS7_verify(). Depending on allocator behavior and application-specific BIO usage patterns, this may result in a crash or other memory corruption. In some application contexts this may potentially be exploitable for remote code execution.  Applications that process PKCS#7 or S/MIME signed messages using OpenSSL PKCS#7 APIs may be affected. Applications using the CMS APIs for this processing are not affected.  The FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this issue, as the affected code is outside the OpenSSL FIPS module boundary.",
-        "cvss": [
-          {
-            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
-            "type": "Secondary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-            "metrics": {
-              "baseScore": 8.1,
-              "exploitabilityScore": 2.3,
-              "impactScore": 5.9
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2026-45447",
-            "epss": 0.02167,
-            "percentile": 0.82936,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2026-45447",
-            "cwe": "CWE-416",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          },
-          {
-            "cve": "CVE-2026-45447",
-            "cwe": "CWE-825",
-            "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.20-1~deb12u2"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.20-1~deb12u2",
-              "date": "2026-06-09",
-              "kind": "advisory"
-            }
-          ]
-        },
-        "advisories": [
-          {
-            "id": "DSA-6335-1",
-            "link": "https://security-tracker.debian.org/tracker/DSA-6335-1"
-          }
-        ],
-        "risk": 1.69026
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2026-45447",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-45447",
-          "namespace": "nvd:cpe",
-          "severity": "High",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/3aad5eb7af4de4ee0633c30a8541a54d9bbde63c",
-            "https://github.com/openssl/openssl/commit/7d4a980c62258c5910cc883936e0c8dbab4d75a8",
-            "https://github.com/openssl/openssl/commit/9dfd688ad2290fc5075cacbc9bf0c9a93eefed54",
-            "https://github.com/openssl/openssl/commit/a541ae8bfe849a30cc885e8780715c0f488e496c",
-            "https://github.com/openssl/openssl/commit/c505d7559da5d5f9f2c3913c6883a5562ce7273e",
-            "https://openssl-library.org/news/secadv/20260609.txt",
-            "https://access.redhat.com/errata/RHSA-2026:25237",
-            "https://access.redhat.com/errata/RHSA-2026:25239",
-            "https://access.redhat.com/errata/RHSA-2026:26275",
-            "https://access.redhat.com/errata/RHSA-2026:26319",
-            "https://access.redhat.com/errata/RHSA-2026:29197",
-            "https://access.redhat.com/errata/RHSA-2026:34102",
-            "https://access.redhat.com/errata/RHSA-2026:35869",
-            "https://access.redhat.com/errata/RHSA-2026:36215",
-            "https://access.redhat.com/errata/RHSA-2026:36217",
-            "https://access.redhat.com/errata/RHSA-2026:39009",
-            "https://access.redhat.com/errata/RHSA-2026:39012",
-            "https://access.redhat.com/errata/RHSA-2026:39981",
-            "https://access.redhat.com/errata/RHSA-2026:44438",
-            "https://access.redhat.com/errata/RHSA-2026:47735",
-            "https://access.redhat.com/errata/RHSA-2026:47737",
-            "https://access.redhat.com/errata/RHSA-2026:58563",
-            "https://access.redhat.com/errata/RHSA-2026:58981",
-            "https://access.redhat.com/errata/RHSA-2026:59831",
-            "https://access.redhat.com/errata/RHSA-2026:66524",
-            "https://access.redhat.com/security/cve/CVE-2026-45447",
-            "https://bugzilla.redhat.com/show_bug.cgi?id=2481898",
-            "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-45447.json"
-          ],
-          "description": "Issue summary: A specially crafted PKCS#7 or S/MIME signed message could\ntrigger a use-after-free during PKCS#7 signature verification.\n\nImpact summary: A use-after-free may result in process crashes, heap\ncorruption, or potentially remote code execution.\n\nWhen processing a PKCS#7 or S/MIME signed message, if the SignedData\ndigestAlgorithms field is present as an empty ASN.1 SET, OpenSSL may\nincorrectly free a caller-owned BIO during PKCS7_verify(). A subsequent\nuse of the BIO by the calling application results in a use-after-free\ncondition.\n\nIn the common case this occurs when the application later calls\nBIO_free() on the BIO originally passed to PKCS7_verify(). Depending\non allocator behavior and application-specific BIO usage patterns, this\nmay result in a crash or other memory corruption. In some application\ncontexts this may potentially be exploitable for remote code execution.\n\nApplications that process PKCS#7 or S/MIME signed messages using OpenSSL\nPKCS#7 APIs may be affected. Applications using the CMS APIs for this\nprocessing are not affected.\n\nThe FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this\nissue, as the affected code is outside the OpenSSL FIPS module boundary.",
-          "cvss": [
-            {
-              "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-              "metrics": {
-                "baseScore": 8.1,
-                "exploitabilityScore": 2.3,
-                "impactScore": 5.9
-              },
-              "vendorMetadata": {}
-            },
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
-              "metrics": {
-                "baseScore": 8.8,
-                "exploitabilityScore": 2.9,
-                "impactScore": 5.9
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2026-45447",
-              "epss": 0.02167,
-              "percentile": 0.82936,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2026-45447",
-              "cwe": "CWE-416",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            },
-            {
-              "cve": "CVE-2026-45447",
-              "cwe": "CWE-825",
-              "source": "0b0ca135-0b70-47e7-9f44-1890c2a1c46c",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2026-45447",
-            "versionConstraint": "< 3.0.20-1~deb12u2 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.20-1~deb12u2"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2025-9230",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2025-9230",
         "namespace": "debian:distro:debian:12",
@@ -2152,9 +1995,9 @@
         "epss": [
           {
             "cve": "CVE-2025-9230",
-            "epss": 0.01641,
-            "percentile": 0.76804,
-            "date": "2026-11-26"
+            "epss": 0.01781,
+            "percentile": 0.78783,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2190,7 +2033,7 @@
             "link": "https://security-tracker.debian.org/tracker/DSA-6015-1"
           }
         ],
-        "risk": 1.5425400000000002
+        "risk": 1.67414
       },
       "relatedVulnerabilities": [
         {
@@ -2235,9 +2078,9 @@
           "epss": [
             {
               "cve": "CVE-2025-9230",
-              "epss": 0.01641,
-              "percentile": 0.76804,
-              "date": "2026-11-26"
+              "epss": 0.01781,
+              "percentile": 0.78783,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -2319,8 +2162,8 @@
           {
             "cve": "CVE-2025-69421",
             "epss": 0.02036,
-            "percentile": 0.81744,
-            "date": "2026-11-26"
+            "percentile": 0.81772,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2398,8 +2241,8 @@
             {
               "cve": "CVE-2025-69421",
               "epss": 0.02036,
-              "percentile": 0.81744,
-              "date": "2026-11-26"
+              "percentile": 0.81772,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -2475,8 +2318,8 @@
           {
             "cve": "CVE-2026-63076",
             "epss": 0.01823,
-            "percentile": 0.79302,
-            "date": "2026-11-26"
+            "percentile": 0.79334,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2536,8 +2379,8 @@
             {
               "cve": "CVE-2026-63076",
               "epss": 0.01823,
-              "percentile": 0.79302,
-              "date": "2026-11-26"
+              "percentile": 0.79334,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -2613,8 +2456,8 @@
           {
             "cve": "CVE-2023-6237",
             "epss": 0.02361,
-            "percentile": 0.84493,
-            "date": "2026-11-26"
+            "percentile": 0.84517,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2678,8 +2521,8 @@
             {
               "cve": "CVE-2023-6237",
               "epss": 0.02361,
-              "percentile": 0.84493,
-              "date": "2026-11-26"
+              "percentile": 0.84517,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -2755,8 +2598,8 @@
           {
             "cve": "CVE-2023-6129",
             "epss": 0.0215,
-            "percentile": 0.82808,
-            "date": "2026-11-26"
+            "percentile": 0.82832,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2841,8 +2684,8 @@
             {
               "cve": "CVE-2023-6129",
               "epss": 0.0215,
-              "percentile": 0.82808,
-              "date": "2026-11-26"
+              "percentile": 0.82832,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -2924,8 +2767,8 @@
           {
             "cve": "CVE-2024-13176",
             "epss": 0.02326,
-            "percentile": 0.84225,
-            "date": "2026-11-26"
+            "percentile": 0.8425,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -2992,8 +2835,8 @@
             {
               "cve": "CVE-2024-13176",
               "epss": 0.02326,
-              "percentile": 0.84225,
-              "date": "2026-11-26"
+              "percentile": 0.8425,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3069,8 +2912,8 @@
           {
             "cve": "CVE-2026-34180",
             "epss": 0.01311,
-            "percentile": 0.70747,
-            "date": "2026-11-26"
+            "percentile": 0.7079,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -3135,8 +2978,8 @@
             {
               "cve": "CVE-2026-34180",
               "epss": 0.01311,
-              "percentile": 0.70747,
-              "date": "2026-11-26"
+              "percentile": 0.7079,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3212,8 +3055,8 @@
           {
             "cve": "CVE-2026-54874",
             "epss": 0.01311,
-            "percentile": 0.70747,
-            "date": "2026-11-26"
+            "percentile": 0.7079,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -3273,8 +3116,8 @@
             {
               "cve": "CVE-2026-54874",
               "epss": 0.01311,
-              "percentile": 0.70747,
-              "date": "2026-11-26"
+              "percentile": 0.7079,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3350,8 +3193,8 @@
           {
             "cve": "CVE-2025-9232",
             "epss": 0.01715,
-            "percentile": 0.77841,
-            "date": "2026-11-26"
+            "percentile": 0.77873,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -3423,8 +3266,8 @@
             {
               "cve": "CVE-2025-9232",
               "epss": 0.01715,
-              "percentile": 0.77841,
-              "date": "2026-11-26"
+              "percentile": 0.77873,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3476,144 +3319,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2026-84782",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-84782",
-        "namespace": "debian:distro:debian:12",
-        "severity": "High",
-        "urls": [],
-        "description": "Issue summary: The DTLS retransmission logic does not correctly handle a handshake message write that is suspended part-way through. The retransmitted message can be read past the message buffer and the retransmission overwrites the internal state the suspended write needs to resume correctly.  Impact summary: The retransmitted message can disclose a heap memory to the peer as plaintext handshake data or cause a crash and a Denial of Service when the read reaches an unmapped memory region.  CWE: CWE-125: Out-of-bounds Read  Description: DTLS handshake messages can be written out in multiple fragments, and a write can suspend mid-message (returning WANT_WRITE) if the underlying transport temporarily cannot accept more data. While such a write is suspended, the DTLS retransmission timer may independently fire and ask the retransmission logic to resend an earlier, already-acknowledged-as-sent message from its retransmit queue.  The retransmission logic reused the same internal buffer and position tracking as the message that was still being written, without resetting the position back to the start of the message being retransmitted. As a result the retransmission was read starting from wherever the suspended write had left off, producing a mislabelled message whose body was leftover bytes from the other, larger message still in flight - content that was never meant to be sent at that point, and which could run past the end of the allocated buffer.  Separately, even when the retransmission is positioned correctly, allowing it to run to completion while another write is suspended overwrites the same shared bookkeeping that the suspended write depends on to resume. When the application later resumes the suspended write (via a subsequent SSL_read(), SSL_write(), SSL_accept(), or SSL_connect() call), it finds that bookkeeping in a state inconsistent with the message and aborts the process in a debugging build.  The fix resets the retransmission's read position to the start of the message before resending, and skips retransmission entirely whenever a handshake write is still suspended, deferring to the next call that resumes it instead.  FIPS impact: no The affected code is outside the FIPS module boundary.",
-        "cvss": [
-          {
-            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-            "type": "Secondary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H",
-            "metrics": {
-              "baseScore": 8.2,
-              "exploitabilityScore": 3.9,
-              "impactScore": 4.3
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2026-84782",
-            "epss": 0.01186,
-            "percentile": 0.67734,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2026-84782",
-            "cwe": "CWE-125",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.22-1~deb12u2"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.22-1~deb12u2",
-              "date": "2026-10-27",
-              "kind": "first-observed"
-            }
-          ]
-        },
-        "advisories": [],
-        "risk": 0.93101
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2026-84782",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-84782",
-          "namespace": "nvd:cpe",
-          "severity": "High",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/906cf0ef1c85ca40ce69163e9086d6d3fe292943",
-            "https://github.com/openssl/openssl/commit/9f6b34422af7eb5dac61322e33dac1ae989fa628",
-            "https://github.com/openssl/openssl/commit/a383dafdd754eb5b22bf45e37e1bff9d07277a58",
-            "https://github.com/openssl/openssl/commit/d951e02ede8f6a6ff8150546db44b34f0518192c",
-            "https://openssl-library.org/news/secadv/20260929.txt",
-            "https://cert-portal.siemens.com/productcert/html/ssa-457936.html"
-          ],
-          "description": "Issue summary: The DTLS retransmission logic does not correctly handle\na handshake message write that is suspended part-way through.\nThe retransmitted message can be read past the message buffer and\nthe retransmission overwrites the internal state the suspended write\nneeds to resume correctly.\n\nImpact summary: The retransmitted message can disclose a heap memory\nto the peer as plaintext handshake data or cause a crash and a Denial\nof Service when the read reaches an unmapped memory region.\n\nCWE: CWE-125: Out-of-bounds Read\n\nDescription: DTLS handshake messages can be written out in multiple\nfragments, and a write can suspend mid-message (returning WANT_WRITE)\nif the underlying transport temporarily cannot accept more data. While\nsuch a write is suspended, the DTLS retransmission timer may\nindependently fire and ask the retransmission logic to resend an\nearlier, already-acknowledged-as-sent message from its retransmit\nqueue.\n\nThe retransmission logic reused the same internal buffer and position\ntracking as the message that was still being written, without\nresetting the position back to the start of the message being\nretransmitted. As a result the retransmission was read starting from\nwherever the suspended write had left off, producing a mislabelled\nmessage whose body was leftover bytes from the other, larger message\nstill in flight - content that was never meant to be sent at that\npoint, and which could run past the end of the allocated buffer.\n\nSeparately, even when the retransmission is positioned correctly,\nallowing it to run to completion while another write is suspended\noverwrites the same shared bookkeeping that the suspended write\ndepends on to resume. When the application later resumes the\nsuspended write (via a subsequent SSL_read(), SSL_write(),\nSSL_accept(), or SSL_connect() call), it finds that bookkeeping in a\nstate inconsistent with the message and aborts the process in\na debugging build.\n\nThe fix resets the retransmission's read position to the start of the\nmessage before resending, and skips retransmission entirely whenever a\nhandshake write is still suspended, deferring to the next call that\nresumes it instead.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
-          "cvss": [
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H",
-              "metrics": {
-                "baseScore": 8.2,
-                "exploitabilityScore": 3.9,
-                "impactScore": 4.3
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2026-84782",
-              "epss": 0.01186,
-              "percentile": 0.67734,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2026-84782",
-              "cwe": "CWE-125",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2026-84782",
-            "versionConstraint": "< 3.0.22-1~deb12u2 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.22-1~deb12u2"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2024-4603",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2024-4603",
         "namespace": "debian:distro:debian:12",
@@ -3638,8 +3343,8 @@
           {
             "cve": "CVE-2024-4603",
             "epss": 0.01792,
-            "percentile": 0.78896,
-            "date": "2026-11-26"
+            "percentile": 0.78929,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -3706,8 +3411,8 @@
             {
               "cve": "CVE-2024-4603",
               "epss": 0.01792,
-              "percentile": 0.78896,
-              "date": "2026-11-26"
+              "percentile": 0.78929,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3765,6 +3470,150 @@
     },
     {
       "vulnerability": {
+        "id": "CVE-2026-31790",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-31790",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "urls": [],
+        "description": "Issue summary: Applications using RSASVE key encapsulation to establish a secret encryption key can send contents of an uninitialized memory buffer to a malicious peer.  Impact summary: The uninitialized buffer might contain sensitive data from the previous execution of the application process which leads to sensitive data leakage to an attacker.  RSA_public_encrypt() returns the number of bytes written on success and -1 on error. The affected code tests only whether the return value is non-zero. As a result, if RSA encryption fails, encapsulation can still return success to the caller, set the output lengths, and leave the caller to use the contents of the ciphertext buffer as if a valid KEM ciphertext had been produced.  If applications use EVP_PKEY_encapsulate() with RSA/RSASVE on an attacker-supplied invalid RSA public key without first validating that key, then this may cause stale or uninitialized contents of the caller-provided ciphertext buffer to be disclosed to the attacker in place of the KEM ciphertext.  As a workaround calling EVP_PKEY_public_check() or EVP_PKEY_public_check_quick() before EVP_PKEY_encapsulate() will mitigate the issue.  The FIPS modules in 3.6, 3.5, 3.4, 3.3, 3.1 and 3.0 are affected by this issue.",
+        "cvss": [
+          {
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+            "metrics": {
+              "baseScore": 7.5,
+              "exploitabilityScore": 3.9,
+              "impactScore": 3.6
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2026-31790",
+            "epss": 0.01049,
+            "percentile": 0.63642,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2026-31790",
+            "cwe": "CWE-754",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.19-1~deb12u2"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.19-1~deb12u2",
+              "date": "2026-04-07",
+              "kind": "advisory"
+            }
+          ]
+        },
+        "advisories": [
+          {
+            "id": "DSA-6201-1",
+            "link": "https://security-tracker.debian.org/tracker/DSA-6201-1"
+          }
+        ],
+        "risk": 0.78675
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2026-31790",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-31790",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/001e01db3e996e13ffc72386fe79d03a6683b5ac",
+            "https://github.com/openssl/openssl/commit/abd8b2eec7e3f3fda60ecfb68498b246b52af482",
+            "https://github.com/openssl/openssl/commit/b922e24e5b23ffb9cb9e14cadff23d91e9f7e406",
+            "https://github.com/openssl/openssl/commit/d5f8e71cd0a54e961d0c3b174348f8308486f790",
+            "https://github.com/openssl/openssl/commit/eed200f58cd8645ed77e46b7e9f764e284df379e",
+            "https://openssl-library.org/news/secadv/20260407.txt",
+            "https://cert-portal.siemens.com/productcert/html/ssa-032379.html"
+          ],
+          "description": "Issue summary: Applications using RSASVE key encapsulation to establish\na secret encryption key can send contents of an uninitialized memory buffer to\na malicious peer.\n\nImpact summary: The uninitialized buffer might contain sensitive data from the\nprevious execution of the application process which leads to sensitive data\nleakage to an attacker.\n\nRSA_public_encrypt() returns the number of bytes written on success and -1\non error. The affected code tests only whether the return value is non-zero.\nAs a result, if RSA encryption fails, encapsulation can still return success to\nthe caller, set the output lengths, and leave the caller to use the contents of\nthe ciphertext buffer as if a valid KEM ciphertext had been produced.\n\nIf applications use EVP_PKEY_encapsulate() with RSA/RSASVE on an\nattacker-supplied invalid RSA public key without first validating that key,\nthen this may cause stale or uninitialized contents of the caller-provided\nciphertext buffer to be disclosed to the attacker in place of the KEM\nciphertext.\n\nAs a workaround calling EVP_PKEY_public_check() or\nEVP_PKEY_public_check_quick() before EVP_PKEY_encapsulate() will mitigate\nthe issue.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3, 3.1 and 3.0 are affected by this issue.",
+          "cvss": [
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "metrics": {
+                "baseScore": 7.5,
+                "exploitabilityScore": 3.9,
+                "impactScore": 3.6
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2026-31790",
+              "epss": 0.01049,
+              "percentile": 0.63642,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2026-31790",
+              "cwe": "CWE-754",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-31790",
+            "versionConstraint": "< 3.0.19-1~deb12u2 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.19-1~deb12u2"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
         "id": "CVE-2026-28387",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-28387",
         "namespace": "debian:distro:debian:12",
@@ -3789,8 +3638,8 @@
           {
             "cve": "CVE-2026-28387",
             "epss": 0.0098,
-            "percentile": 0.61006,
-            "date": "2026-11-26"
+            "percentile": 0.6105,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -3869,8 +3718,8 @@
             {
               "cve": "CVE-2026-28387",
               "epss": 0.0098,
-              "percentile": 0.61006,
-              "date": "2026-11-26"
+              "percentile": 0.6105,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -3922,144 +3771,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2026-63072",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-63072",
-        "namespace": "debian:distro:debian:12",
-        "severity": "High",
-        "urls": [],
-        "description": "Issue summary: OpenSSL CMS decryption sizes the key-unwrap output buffer based on querying the unwrapped key size, but the AES-WRAP-PAD unwrap primitive can write and cleanse more bytes than that query reports, causing an 8-byte out-of-bounds heap write.  Impact summary: An attacker who supplies a crafted CMS message can trigger a deterministic 8-byte out-of-bounds heap write when the victim decrypts it with CMS_decrypt(), corrupting the heap and typically resulting in a Denial of Service.  CWE: CWE-787: Out-of-bounds Write  Description: The key-wrap OID is potentially attacker-controlled on the wire. CMS unwrapping allows both id-aesNNN-wrap-pad and id-aesNNN-wrap ciphers. An attacker can take a legitimate message and change a single OID byte to select the padded variant while leaving the message otherwise valid. Since the unwrap key is derived from the recipient's private operation (ECDH key agreement or ML-KEM decapsulation), the RFC 5649 integrity check cannot pass, and the decryption fails with integrity failure.  The write is a fixed-size (8-byte), fixed-value (zero) heap overflow immediately past the allocation, requires no special configuration, and is reachable from the public CMS_decrypt() function. The consequence is a heap corruption leading to a Denial of Service. The fix in the CMS code sizes the unwrap output buffer for the worst case so a failed unwrap cannot write past the allocation.  FIPS impact: no  As the CMS code lives outside the FIPS module boundary, no FIPS modules are affected by this CVE.",
-        "cvss": [
-          {
-            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-            "type": "Secondary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-            "metrics": {
-              "baseScore": 7.5,
-              "exploitabilityScore": 3.9,
-              "impactScore": 3.6
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2026-63072",
-            "epss": 0.01009,
-            "percentile": 0.62116,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2026-63072",
-            "cwe": "CWE-787",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.22-1~deb12u1"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.22-1~deb12u1",
-              "date": "2026-09-26",
-              "kind": "first-observed"
-            }
-          ]
-        },
-        "advisories": [],
-        "risk": 0.7567499999999999
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2026-63072",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-63072",
-          "namespace": "nvd:cpe",
-          "severity": "High",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/2a3dac874c8057c1f0186849bf1ede1ae7b6b756",
-            "https://github.com/openssl/openssl/commit/87784ad619af36b8807c2044b3940006fccc1e42",
-            "https://github.com/openssl/openssl/commit/9530a5fd1aacaeccdced4478ea2340a480613335",
-            "https://github.com/openssl/openssl/commit/9ec2f6d2ae2bcad907cf7ee38584855bafe4979a",
-            "https://github.com/openssl/openssl/commit/a0c8ec557d9cac078f032d76cdf684fe743eb382",
-            "https://openssl-library.org/news/secadv/20260825.txt"
-          ],
-          "description": "Issue summary: OpenSSL CMS decryption sizes the key-unwrap output buffer based\non querying the unwrapped key size, but the AES-WRAP-PAD unwrap primitive\ncan write and cleanse more bytes than that query reports, causing an 8-byte\nout-of-bounds heap write.\n\nImpact summary: An attacker who supplies a crafted CMS message can trigger a\ndeterministic 8-byte out-of-bounds heap write when the victim decrypts it\nwith CMS_decrypt(), corrupting the heap and typically resulting in a Denial\nof Service.\n\nCWE: CWE-787: Out-of-bounds Write\n\nDescription: The key-wrap OID is potentially attacker-controlled on the wire.\nCMS unwrapping allows both id-aesNNN-wrap-pad and id-aesNNN-wrap ciphers.\nAn attacker can take a legitimate message and change a single OID byte to\nselect the padded variant while leaving the message otherwise valid. Since\nthe unwrap key is derived from the recipient's private operation (ECDH key\nagreement or ML-KEM decapsulation), the RFC 5649 integrity check cannot\npass, and the decryption fails with integrity failure.\n\nThe write is a fixed-size (8-byte), fixed-value (zero) heap overflow\nimmediately past the allocation, requires no special configuration, and is\nreachable from the public CMS_decrypt() function. The consequence is\na heap corruption leading to a Denial of Service. The fix in the CMS code\nsizes the unwrap output buffer for the worst case so a failed unwrap cannot\nwrite past the allocation.\n\nFIPS impact: no\n\nAs the CMS code lives outside the FIPS module boundary, no FIPS\nmodules are affected by this CVE.",
-          "cvss": [
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-              "metrics": {
-                "baseScore": 7.5,
-                "exploitabilityScore": 3.9,
-                "impactScore": 3.6
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2026-63072",
-              "epss": 0.01009,
-              "percentile": 0.62116,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2026-63072",
-              "cwe": "CWE-787",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2026-63072",
-            "versionConstraint": "< 3.0.22-1~deb12u1 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.22-1~deb12u1"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2026-9076",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-9076",
         "namespace": "debian:distro:debian:12",
@@ -4084,8 +3795,8 @@
           {
             "cve": "CVE-2026-9076",
             "epss": 0.00973,
-            "percentile": 0.60705,
-            "date": "2026-11-26"
+            "percentile": 0.60748,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4150,8 +3861,8 @@
             {
               "cve": "CVE-2026-9076",
               "epss": 0.00973,
-              "percentile": 0.60705,
-              "date": "2026-11-26"
+              "percentile": 0.60748,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4203,6 +3914,439 @@
     },
     {
       "vulnerability": {
+        "id": "CVE-2026-84782",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-84782",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "urls": [],
+        "description": "Issue summary: The DTLS retransmission logic does not correctly handle a handshake message write that is suspended part-way through. The retransmitted message can be read past the message buffer and the retransmission overwrites the internal state the suspended write needs to resume correctly.  Impact summary: The retransmitted message can disclose a heap memory to the peer as plaintext handshake data or cause a crash and a Denial of Service when the read reaches an unmapped memory region.  CWE: CWE-125: Out-of-bounds Read  Description: DTLS handshake messages can be written out in multiple fragments, and a write can suspend mid-message (returning WANT_WRITE) if the underlying transport temporarily cannot accept more data. While such a write is suspended, the DTLS retransmission timer may independently fire and ask the retransmission logic to resend an earlier, already-acknowledged-as-sent message from its retransmit queue.  The retransmission logic reused the same internal buffer and position tracking as the message that was still being written, without resetting the position back to the start of the message being retransmitted. As a result the retransmission was read starting from wherever the suspended write had left off, producing a mislabelled message whose body was leftover bytes from the other, larger message still in flight - content that was never meant to be sent at that point, and which could run past the end of the allocated buffer.  Separately, even when the retransmission is positioned correctly, allowing it to run to completion while another write is suspended overwrites the same shared bookkeeping that the suspended write depends on to resume. When the application later resumes the suspended write (via a subsequent SSL_read(), SSL_write(), SSL_accept(), or SSL_connect() call), it finds that bookkeeping in a state inconsistent with the message and aborts the process in a debugging build.  The fix resets the retransmission's read position to the start of the message before resending, and skips retransmission entirely whenever a handshake write is still suspended, deferring to the next call that resumes it instead.  FIPS impact: no The affected code is outside the FIPS module boundary.",
+        "cvss": [
+          {
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H",
+            "metrics": {
+              "baseScore": 8.2,
+              "exploitabilityScore": 3.9,
+              "impactScore": 4.3
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2026-84782",
+            "epss": 0.0089,
+            "percentile": 0.57264,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2026-84782",
+            "cwe": "CWE-125",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.22-1~deb12u2"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.22-1~deb12u2",
+              "date": "2026-10-27",
+              "kind": "first-observed"
+            }
+          ]
+        },
+        "advisories": [],
+        "risk": 0.69865
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2026-84782",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-84782",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/906cf0ef1c85ca40ce69163e9086d6d3fe292943",
+            "https://github.com/openssl/openssl/commit/9f6b34422af7eb5dac61322e33dac1ae989fa628",
+            "https://github.com/openssl/openssl/commit/a383dafdd754eb5b22bf45e37e1bff9d07277a58",
+            "https://github.com/openssl/openssl/commit/d951e02ede8f6a6ff8150546db44b34f0518192c",
+            "https://openssl-library.org/news/secadv/20260929.txt",
+            "https://cert-portal.siemens.com/productcert/html/ssa-457936.html"
+          ],
+          "description": "Issue summary: The DTLS retransmission logic does not correctly handle\na handshake message write that is suspended part-way through.\nThe retransmitted message can be read past the message buffer and\nthe retransmission overwrites the internal state the suspended write\nneeds to resume correctly.\n\nImpact summary: The retransmitted message can disclose a heap memory\nto the peer as plaintext handshake data or cause a crash and a Denial\nof Service when the read reaches an unmapped memory region.\n\nCWE: CWE-125: Out-of-bounds Read\n\nDescription: DTLS handshake messages can be written out in multiple\nfragments, and a write can suspend mid-message (returning WANT_WRITE)\nif the underlying transport temporarily cannot accept more data. While\nsuch a write is suspended, the DTLS retransmission timer may\nindependently fire and ask the retransmission logic to resend an\nearlier, already-acknowledged-as-sent message from its retransmit\nqueue.\n\nThe retransmission logic reused the same internal buffer and position\ntracking as the message that was still being written, without\nresetting the position back to the start of the message being\nretransmitted. As a result the retransmission was read starting from\nwherever the suspended write had left off, producing a mislabelled\nmessage whose body was leftover bytes from the other, larger message\nstill in flight - content that was never meant to be sent at that\npoint, and which could run past the end of the allocated buffer.\n\nSeparately, even when the retransmission is positioned correctly,\nallowing it to run to completion while another write is suspended\noverwrites the same shared bookkeeping that the suspended write\ndepends on to resume. When the application later resumes the\nsuspended write (via a subsequent SSL_read(), SSL_write(),\nSSL_accept(), or SSL_connect() call), it finds that bookkeeping in a\nstate inconsistent with the message and aborts the process in\na debugging build.\n\nThe fix resets the retransmission's read position to the start of the\nmessage before resending, and skips retransmission entirely whenever a\nhandshake write is still suspended, deferring to the next call that\nresumes it instead.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
+          "cvss": [
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H",
+              "metrics": {
+                "baseScore": 8.2,
+                "exploitabilityScore": 3.9,
+                "impactScore": 4.3
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2026-84782",
+              "epss": 0.0089,
+              "percentile": 0.57264,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2026-84782",
+              "cwe": "CWE-125",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-84782",
+            "versionConstraint": "< 3.0.22-1~deb12u2 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.22-1~deb12u2"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-63072",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-63072",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "urls": [],
+        "description": "Issue summary: OpenSSL CMS decryption sizes the key-unwrap output buffer based on querying the unwrapped key size, but the AES-WRAP-PAD unwrap primitive can write and cleanse more bytes than that query reports, causing an 8-byte out-of-bounds heap write.  Impact summary: An attacker who supplies a crafted CMS message can trigger a deterministic 8-byte out-of-bounds heap write when the victim decrypts it with CMS_decrypt(), corrupting the heap and typically resulting in a Denial of Service.  CWE: CWE-787: Out-of-bounds Write  Description: The key-wrap OID is potentially attacker-controlled on the wire. CMS unwrapping allows both id-aesNNN-wrap-pad and id-aesNNN-wrap ciphers. An attacker can take a legitimate message and change a single OID byte to select the padded variant while leaving the message otherwise valid. Since the unwrap key is derived from the recipient's private operation (ECDH key agreement or ML-KEM decapsulation), the RFC 5649 integrity check cannot pass, and the decryption fails with integrity failure.  The write is a fixed-size (8-byte), fixed-value (zero) heap overflow immediately past the allocation, requires no special configuration, and is reachable from the public CMS_decrypt() function. The consequence is a heap corruption leading to a Denial of Service. The fix in the CMS code sizes the unwrap output buffer for the worst case so a failed unwrap cannot write past the allocation.  FIPS impact: no  As the CMS code lives outside the FIPS module boundary, no FIPS modules are affected by this CVE.",
+        "cvss": [
+          {
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "type": "Secondary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "metrics": {
+              "baseScore": 7.5,
+              "exploitabilityScore": 3.9,
+              "impactScore": 3.6
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2026-63072",
+            "epss": 0.009,
+            "percentile": 0.57736,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2026-63072",
+            "cwe": "CWE-787",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.22-1~deb12u1"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.22-1~deb12u1",
+              "date": "2026-09-26",
+              "kind": "first-observed"
+            }
+          ]
+        },
+        "advisories": [],
+        "risk": 0.6749999999999999
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2026-63072",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-63072",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/2a3dac874c8057c1f0186849bf1ede1ae7b6b756",
+            "https://github.com/openssl/openssl/commit/87784ad619af36b8807c2044b3940006fccc1e42",
+            "https://github.com/openssl/openssl/commit/9530a5fd1aacaeccdced4478ea2340a480613335",
+            "https://github.com/openssl/openssl/commit/9ec2f6d2ae2bcad907cf7ee38584855bafe4979a",
+            "https://github.com/openssl/openssl/commit/a0c8ec557d9cac078f032d76cdf684fe743eb382",
+            "https://openssl-library.org/news/secadv/20260825.txt"
+          ],
+          "description": "Issue summary: OpenSSL CMS decryption sizes the key-unwrap output buffer based\non querying the unwrapped key size, but the AES-WRAP-PAD unwrap primitive\ncan write and cleanse more bytes than that query reports, causing an 8-byte\nout-of-bounds heap write.\n\nImpact summary: An attacker who supplies a crafted CMS message can trigger a\ndeterministic 8-byte out-of-bounds heap write when the victim decrypts it\nwith CMS_decrypt(), corrupting the heap and typically resulting in a Denial\nof Service.\n\nCWE: CWE-787: Out-of-bounds Write\n\nDescription: The key-wrap OID is potentially attacker-controlled on the wire.\nCMS unwrapping allows both id-aesNNN-wrap-pad and id-aesNNN-wrap ciphers.\nAn attacker can take a legitimate message and change a single OID byte to\nselect the padded variant while leaving the message otherwise valid. Since\nthe unwrap key is derived from the recipient's private operation (ECDH key\nagreement or ML-KEM decapsulation), the RFC 5649 integrity check cannot\npass, and the decryption fails with integrity failure.\n\nThe write is a fixed-size (8-byte), fixed-value (zero) heap overflow\nimmediately past the allocation, requires no special configuration, and is\nreachable from the public CMS_decrypt() function. The consequence is\na heap corruption leading to a Denial of Service. The fix in the CMS code\nsizes the unwrap output buffer for the worst case so a failed unwrap cannot\nwrite past the allocation.\n\nFIPS impact: no\n\nAs the CMS code lives outside the FIPS module boundary, no FIPS\nmodules are affected by this CVE.",
+          "cvss": [
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "metrics": {
+                "baseScore": 7.5,
+                "exploitabilityScore": 3.9,
+                "impactScore": 3.6
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2026-63072",
+              "epss": 0.009,
+              "percentile": 0.57736,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2026-63072",
+              "cwe": "CWE-787",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-63072",
+            "versionConstraint": "< 3.0.22-1~deb12u1 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.22-1~deb12u1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-28390",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-28390",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "urls": [],
+        "description": "Issue summary: During processing of a crafted CMS EnvelopedData message with KeyTransportRecipientInfo a NULL pointer dereference can happen.  Impact summary: Applications that process attacker-controlled CMS data may crash before authentication or cryptographic operations occur resulting in Denial of Service.  When a CMS EnvelopedData message that uses KeyTransportRecipientInfo with RSA-OAEP encryption is processed, the optional parameters field of RSA-OAEP SourceFunc algorithm identifier is examined without checking for its presence. This results in a NULL pointer dereference if the field is missing.  Applications and services that call CMS_decrypt() on untrusted input (e.g., S/MIME processing or CMS-based protocols) are vulnerable.  The FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this issue, as the affected code is outside the OpenSSL FIPS module boundary.",
+        "cvss": [
+          {
+            "source": "nvd@nist.gov",
+            "type": "Primary",
+            "version": "3.1",
+            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "metrics": {
+              "baseScore": 7.5,
+              "exploitabilityScore": 3.9,
+              "impactScore": 3.6
+            },
+            "vendorMetadata": {}
+          }
+        ],
+        "epss": [
+          {
+            "cve": "CVE-2026-28390",
+            "epss": 0.00853,
+            "percentile": 0.55779,
+            "date": "2026-11-28"
+          }
+        ],
+        "cwes": [
+          {
+            "cve": "CVE-2026-28390",
+            "cwe": "CWE-476",
+            "source": "openssl-security@openssl.org",
+            "type": "Secondary"
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.0.19-1~deb12u2"
+          ],
+          "state": "fixed",
+          "available": [
+            {
+              "version": "3.0.19-1~deb12u2",
+              "date": "2026-04-07",
+              "kind": "advisory"
+            }
+          ]
+        },
+        "advisories": [
+          {
+            "id": "DSA-6201-1",
+            "link": "https://security-tracker.debian.org/tracker/DSA-6201-1"
+          }
+        ],
+        "risk": 0.6397499999999999
+      },
+      "relatedVulnerabilities": [
+        {
+          "id": "CVE-2026-28390",
+          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-28390",
+          "namespace": "nvd:cpe",
+          "severity": "High",
+          "urls": [
+            "https://github.com/openssl/openssl/commit/01194a8f1941115cd0383bfa91c736dd3993c8bc",
+            "https://github.com/openssl/openssl/commit/2e39b7a6993be445fddb9fbce316fa756e0397b6",
+            "https://github.com/openssl/openssl/commit/af2a5fecd3e71a29e7568f9c1453dec5cebbaff4",
+            "https://github.com/openssl/openssl/commit/ea7b4ea4f9f853521ba34830cbcadc970d2e0788",
+            "https://github.com/openssl/openssl/commit/fd2f1a6cf53b9ceeca723a001aa4b825d7c7ee75",
+            "https://openssl-library.org/news/secadv/20260407.txt",
+            "https://cert-portal.siemens.com/productcert/html/ssa-032379.html",
+            "https://cert-portal.siemens.com/productcert/html/ssa-265688.html"
+          ],
+          "description": "Issue summary: During processing of a crafted CMS EnvelopedData message\nwith KeyTransportRecipientInfo a NULL pointer dereference can happen.\n\nImpact summary: Applications that process attacker-controlled CMS data may\ncrash before authentication or cryptographic operations occur resulting in\nDenial of Service.\n\nWhen a CMS EnvelopedData message that uses KeyTransportRecipientInfo with\nRSA-OAEP encryption is processed, the optional parameters field of\nRSA-OAEP SourceFunc algorithm identifier is examined without checking\nfor its presence. This results in a NULL pointer dereference if the field\nis missing.\n\nApplications and services that call CMS_decrypt() on untrusted input\n(e.g., S/MIME processing or CMS-based protocols) are vulnerable.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3 and 3.0 are not affected by this\nissue, as the affected code is outside the OpenSSL FIPS module boundary.",
+          "cvss": [
+            {
+              "source": "nvd@nist.gov",
+              "type": "Primary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "metrics": {
+                "baseScore": 7.5,
+                "exploitabilityScore": 3.9,
+                "impactScore": 3.6
+              },
+              "vendorMetadata": {}
+            },
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "type": "Secondary",
+              "version": "3.1",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "metrics": {
+                "baseScore": 7.5,
+                "exploitabilityScore": 3.9,
+                "impactScore": 3.6
+              },
+              "vendorMetadata": {}
+            }
+          ],
+          "epss": [
+            {
+              "cve": "CVE-2026-28390",
+              "epss": 0.00853,
+              "percentile": 0.55779,
+              "date": "2026-11-28"
+            }
+          ],
+          "cwes": [
+            {
+              "cve": "CVE-2026-28390",
+              "cwe": "CWE-476",
+              "source": "openssl-security@openssl.org",
+              "type": "Secondary"
+            }
+          ]
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "matcher": "dpkg-matcher",
+          "searchedBy": {
+            "distro": {
+              "type": "debian",
+              "version": "12"
+            },
+            "package": {
+              "name": "openssl",
+              "version": "3.0.11-1~deb12u2"
+            },
+            "namespace": "debian:distro:debian:12"
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-28390",
+            "versionConstraint": "< 3.0.19-1~deb12u2 (deb)"
+          },
+          "fix": {
+            "suggestedVersion": "3.0.19-1~deb12u2"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "0f64c762b6764308",
+        "name": "openssl",
+        "version": "3.0.11-1~deb12u2",
+        "type": "deb",
+        "locations": null,
+        "language": "",
+        "licenses": [],
+        "cpes": [],
+        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
+        "upstreams": []
+      }
+    },
+    {
+      "vulnerability": {
         "id": "CVE-2026-75806",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-75806",
         "namespace": "debian:distro:debian:12",
@@ -4227,8 +4371,8 @@
           {
             "cve": "CVE-2026-75806",
             "epss": 0.01198,
-            "percentile": 0.68044,
-            "date": "2026-11-26"
+            "percentile": 0.68086,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4288,8 +4432,8 @@
             {
               "cve": "CVE-2026-75806",
               "epss": 0.01198,
-              "percentile": 0.68044,
-              "date": "2026-11-26"
+              "percentile": 0.68086,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4365,8 +4509,8 @@
           {
             "cve": "CVE-2026-42766",
             "epss": 0.0111,
-            "percentile": 0.65551,
-            "date": "2026-11-26"
+            "percentile": 0.6559,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4431,8 +4575,8 @@
             {
               "cve": "CVE-2026-42766",
               "epss": 0.0111,
-              "percentile": 0.65551,
-              "date": "2026-11-26"
+              "percentile": 0.6559,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4508,8 +4652,8 @@
           {
             "cve": "CVE-2026-22796",
             "epss": 0.01157,
-            "percentile": 0.66872,
-            "date": "2026-11-26"
+            "percentile": 0.66914,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4575,8 +4719,8 @@
             {
               "cve": "CVE-2026-22796",
               "epss": 0.01157,
-              "percentile": 0.66872,
-              "date": "2026-11-26"
+              "percentile": 0.66914,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4652,8 +4796,8 @@
           {
             "cve": "CVE-2026-7383",
             "epss": 0.00701,
-            "percentile": 0.48745,
-            "date": "2026-11-26"
+            "percentile": 0.48794,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4718,8 +4862,8 @@
             {
               "cve": "CVE-2026-7383",
               "epss": 0.00701,
-              "percentile": 0.48745,
-              "date": "2026-11-26"
+              "percentile": 0.48794,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4794,9 +4938,9 @@
         "epss": [
           {
             "cve": "CVE-2025-69419",
-            "epss": 0.00653,
-            "percentile": 0.46003,
-            "date": "2026-11-26"
+            "epss": 0.00628,
+            "percentile": 0.44523,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4826,7 +4970,7 @@
             "link": "https://security-tracker.debian.org/tracker/DSA-6113-1"
           }
         ],
-        "risk": 0.48648500000000006
+        "risk": 0.46786
       },
       "relatedVulnerabilities": [
         {
@@ -4861,9 +5005,9 @@
           "epss": [
             {
               "cve": "CVE-2025-69419",
-              "epss": 0.00653,
-              "percentile": 0.46003,
-              "date": "2026-11-26"
+              "epss": 0.00628,
+              "percentile": 0.44523,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -4939,8 +5083,8 @@
           {
             "cve": "CVE-2026-84786",
             "epss": 0.00493,
-            "percentile": 0.35164,
-            "date": "2026-11-26"
+            "percentile": 0.35191,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -4995,8 +5139,8 @@
             {
               "cve": "CVE-2026-84786",
               "epss": 0.00493,
-              "percentile": 0.35164,
-              "date": "2026-11-26"
+              "percentile": 0.35191,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5051,150 +5195,6 @@
     },
     {
       "vulnerability": {
-        "id": "CVE-2026-31790",
-        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-31790",
-        "namespace": "debian:distro:debian:12",
-        "severity": "High",
-        "urls": [],
-        "description": "Issue summary: Applications using RSASVE key encapsulation to establish a secret encryption key can send contents of an uninitialized memory buffer to a malicious peer.  Impact summary: The uninitialized buffer might contain sensitive data from the previous execution of the application process which leads to sensitive data leakage to an attacker.  RSA_public_encrypt() returns the number of bytes written on success and -1 on error. The affected code tests only whether the return value is non-zero. As a result, if RSA encryption fails, encapsulation can still return success to the caller, set the output lengths, and leave the caller to use the contents of the ciphertext buffer as if a valid KEM ciphertext had been produced.  If applications use EVP_PKEY_encapsulate() with RSA/RSASVE on an attacker-supplied invalid RSA public key without first validating that key, then this may cause stale or uninitialized contents of the caller-provided ciphertext buffer to be disclosed to the attacker in place of the KEM ciphertext.  As a workaround calling EVP_PKEY_public_check() or EVP_PKEY_public_check_quick() before EVP_PKEY_encapsulate() will mitigate the issue.  The FIPS modules in 3.6, 3.5, 3.4, 3.3, 3.1 and 3.0 are affected by this issue.",
-        "cvss": [
-          {
-            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-            "type": "Secondary",
-            "version": "3.1",
-            "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-            "metrics": {
-              "baseScore": 7.5,
-              "exploitabilityScore": 3.9,
-              "impactScore": 3.6
-            },
-            "vendorMetadata": {}
-          }
-        ],
-        "epss": [
-          {
-            "cve": "CVE-2026-31790",
-            "epss": 0.00466,
-            "percentile": 0.32358,
-            "date": "2026-11-26"
-          }
-        ],
-        "cwes": [
-          {
-            "cve": "CVE-2026-31790",
-            "cwe": "CWE-754",
-            "source": "openssl-security@openssl.org",
-            "type": "Secondary"
-          }
-        ],
-        "fix": {
-          "versions": [
-            "3.0.19-1~deb12u2"
-          ],
-          "state": "fixed",
-          "available": [
-            {
-              "version": "3.0.19-1~deb12u2",
-              "date": "2026-04-07",
-              "kind": "advisory"
-            }
-          ]
-        },
-        "advisories": [
-          {
-            "id": "DSA-6201-1",
-            "link": "https://security-tracker.debian.org/tracker/DSA-6201-1"
-          }
-        ],
-        "risk": 0.3495
-      },
-      "relatedVulnerabilities": [
-        {
-          "id": "CVE-2026-31790",
-          "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-31790",
-          "namespace": "nvd:cpe",
-          "severity": "High",
-          "urls": [
-            "https://github.com/openssl/openssl/commit/001e01db3e996e13ffc72386fe79d03a6683b5ac",
-            "https://github.com/openssl/openssl/commit/abd8b2eec7e3f3fda60ecfb68498b246b52af482",
-            "https://github.com/openssl/openssl/commit/b922e24e5b23ffb9cb9e14cadff23d91e9f7e406",
-            "https://github.com/openssl/openssl/commit/d5f8e71cd0a54e961d0c3b174348f8308486f790",
-            "https://github.com/openssl/openssl/commit/eed200f58cd8645ed77e46b7e9f764e284df379e",
-            "https://openssl-library.org/news/secadv/20260407.txt",
-            "https://cert-portal.siemens.com/productcert/html/ssa-032379.html"
-          ],
-          "description": "Issue summary: Applications using RSASVE key encapsulation to establish\na secret encryption key can send contents of an uninitialized memory buffer to\na malicious peer.\n\nImpact summary: The uninitialized buffer might contain sensitive data from the\nprevious execution of the application process which leads to sensitive data\nleakage to an attacker.\n\nRSA_public_encrypt() returns the number of bytes written on success and -1\non error. The affected code tests only whether the return value is non-zero.\nAs a result, if RSA encryption fails, encapsulation can still return success to\nthe caller, set the output lengths, and leave the caller to use the contents of\nthe ciphertext buffer as if a valid KEM ciphertext had been produced.\n\nIf applications use EVP_PKEY_encapsulate() with RSA/RSASVE on an\nattacker-supplied invalid RSA public key without first validating that key,\nthen this may cause stale or uninitialized contents of the caller-provided\nciphertext buffer to be disclosed to the attacker in place of the KEM\nciphertext.\n\nAs a workaround calling EVP_PKEY_public_check() or\nEVP_PKEY_public_check_quick() before EVP_PKEY_encapsulate() will mitigate\nthe issue.\n\nThe FIPS modules in 3.6, 3.5, 3.4, 3.3, 3.1 and 3.0 are affected by this issue.",
-          "cvss": [
-            {
-              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
-              "type": "Secondary",
-              "version": "3.1",
-              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-              "metrics": {
-                "baseScore": 7.5,
-                "exploitabilityScore": 3.9,
-                "impactScore": 3.6
-              },
-              "vendorMetadata": {}
-            }
-          ],
-          "epss": [
-            {
-              "cve": "CVE-2026-31790",
-              "epss": 0.00466,
-              "percentile": 0.32358,
-              "date": "2026-11-26"
-            }
-          ],
-          "cwes": [
-            {
-              "cve": "CVE-2026-31790",
-              "cwe": "CWE-754",
-              "source": "openssl-security@openssl.org",
-              "type": "Secondary"
-            }
-          ]
-        }
-      ],
-      "matchDetails": [
-        {
-          "type": "exact-direct-match",
-          "matcher": "dpkg-matcher",
-          "searchedBy": {
-            "distro": {
-              "type": "debian",
-              "version": "12"
-            },
-            "package": {
-              "name": "openssl",
-              "version": "3.0.11-1~deb12u2"
-            },
-            "namespace": "debian:distro:debian:12"
-          },
-          "found": {
-            "vulnerabilityID": "CVE-2026-31790",
-            "versionConstraint": "< 3.0.19-1~deb12u2 (deb)"
-          },
-          "fix": {
-            "suggestedVersion": "3.0.19-1~deb12u2"
-          }
-        }
-      ],
-      "artifact": {
-        "id": "0f64c762b6764308",
-        "name": "openssl",
-        "version": "3.0.11-1~deb12u2",
-        "type": "deb",
-        "locations": null,
-        "language": "",
-        "licenses": [],
-        "cpes": [],
-        "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u2?arch=amd64",
-        "upstreams": []
-      }
-    },
-    {
-      "vulnerability": {
         "id": "CVE-2026-121481",
         "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-121481",
         "namespace": "debian:distro:debian:12",
@@ -5219,8 +5219,8 @@
           {
             "cve": "CVE-2026-121481",
             "epss": 0.00588,
-            "percentile": 0.42069,
-            "date": "2026-11-26"
+            "percentile": 0.42118,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5269,8 +5269,8 @@
             {
               "cve": "CVE-2026-121481",
               "epss": 0.00588,
-              "percentile": 0.42069,
-              "date": "2026-11-26"
+              "percentile": 0.42118,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5343,8 +5343,8 @@
           {
             "cve": "CVE-2026-31789",
             "epss": 0.00337,
-            "percentile": 0.19615,
-            "date": "2026-11-26"
+            "percentile": 0.1965,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5422,8 +5422,8 @@
             {
               "cve": "CVE-2026-31789",
               "epss": 0.00337,
-              "percentile": 0.19615,
-              "date": "2026-11-26"
+              "percentile": 0.1965,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5499,8 +5499,8 @@
           {
             "cve": "CVE-2026-63074",
             "epss": 0.0056,
-            "percentile": 0.40291,
-            "date": "2026-11-26"
+            "percentile": 0.40339,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5560,8 +5560,8 @@
             {
               "cve": "CVE-2026-63074",
               "epss": 0.0056,
-              "percentile": 0.40291,
-              "date": "2026-11-26"
+              "percentile": 0.40339,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5637,8 +5637,8 @@
           {
             "cve": "CVE-2026-107496",
             "epss": 0.00399,
-            "percentile": 0.2571,
-            "date": "2026-11-26"
+            "percentile": 0.25744,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5687,8 +5687,8 @@
             {
               "cve": "CVE-2026-107496",
               "epss": 0.00399,
-              "percentile": 0.2571,
-              "date": "2026-11-26"
+              "percentile": 0.25744,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5761,8 +5761,8 @@
           {
             "cve": "CVE-2026-45445",
             "epss": 0.00395,
-            "percentile": 0.25323,
-            "date": "2026-11-26"
+            "percentile": 0.25354,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5827,8 +5827,8 @@
             {
               "cve": "CVE-2026-45445",
               "epss": 0.00395,
-              "percentile": 0.25323,
-              "date": "2026-11-26"
+              "percentile": 0.25354,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -5904,8 +5904,8 @@
           {
             "cve": "CVE-2026-42767",
             "epss": 0.00426,
-            "percentile": 0.28551,
-            "date": "2026-11-26"
+            "percentile": 0.28576,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -5965,8 +5965,8 @@
             {
               "cve": "CVE-2026-42767",
               "epss": 0.00426,
-              "percentile": 0.28551,
-              "date": "2026-11-26"
+              "percentile": 0.28576,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6042,8 +6042,8 @@
           {
             "cve": "CVE-2026-75803",
             "epss": 0.00221,
-            "percentile": 0.07476,
-            "date": "2026-11-26"
+            "percentile": 0.07478,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6103,8 +6103,8 @@
             {
               "cve": "CVE-2026-75803",
               "epss": 0.00221,
-              "percentile": 0.07476,
-              "date": "2026-11-26"
+              "percentile": 0.07478,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6180,8 +6180,8 @@
           {
             "cve": "CVE-2026-35189",
             "epss": 0.00378,
-            "percentile": 0.2367,
-            "date": "2026-11-26"
+            "percentile": 0.2369,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6241,8 +6241,8 @@
             {
               "cve": "CVE-2026-35189",
               "epss": 0.00378,
-              "percentile": 0.2367,
-              "date": "2026-11-26"
+              "percentile": 0.2369,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6318,8 +6318,8 @@
           {
             "cve": "CVE-2026-75805",
             "epss": 0.00365,
-            "percentile": 0.22554,
-            "date": "2026-11-26"
+            "percentile": 0.22576,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6379,8 +6379,8 @@
             {
               "cve": "CVE-2026-75805",
               "epss": 0.00365,
-              "percentile": 0.22554,
-              "date": "2026-11-26"
+              "percentile": 0.22576,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6456,8 +6456,8 @@
           {
             "cve": "CVE-2026-34182",
             "epss": 0.00203,
-            "percentile": 0.05842,
-            "date": "2026-11-26"
+            "percentile": 0.05846,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6522,8 +6522,8 @@
             {
               "cve": "CVE-2026-34182",
               "epss": 0.00203,
-              "percentile": 0.05842,
-              "date": "2026-11-26"
+              "percentile": 0.05846,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6599,8 +6599,8 @@
           {
             "cve": "CVE-2026-22795",
             "epss": 0.00334,
-            "percentile": 0.19321,
-            "date": "2026-11-26"
+            "percentile": 0.19361,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6666,8 +6666,8 @@
             {
               "cve": "CVE-2026-22795",
               "epss": 0.00334,
-              "percentile": 0.19321,
-              "date": "2026-11-26"
+              "percentile": 0.19361,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6743,8 +6743,8 @@
           {
             "cve": "CVE-2026-95690",
             "epss": 0.00322,
-            "percentile": 0.17718,
-            "date": "2026-11-26"
+            "percentile": 0.17767,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6797,8 +6797,8 @@
             {
               "cve": "CVE-2026-95690",
               "epss": 0.00322,
-              "percentile": 0.17718,
-              "date": "2026-11-26"
+              "percentile": 0.17767,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -6877,8 +6877,8 @@
           {
             "cve": "CVE-2026-54872",
             "epss": 0.00482,
-            "percentile": 0.34023,
-            "date": "2026-11-26"
+            "percentile": 0.34046,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -6938,8 +6938,8 @@
             {
               "cve": "CVE-2026-54872",
               "epss": 0.00482,
-              "percentile": 0.34023,
-              "date": "2026-11-26"
+              "percentile": 0.34046,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7015,8 +7015,8 @@
           {
             "cve": "CVE-2026-77696",
             "epss": 0.00446,
-            "percentile": 0.30686,
-            "date": "2026-11-26"
+            "percentile": 0.30702,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7076,8 +7076,8 @@
             {
               "cve": "CVE-2026-77696",
               "epss": 0.00446,
-              "percentile": 0.30686,
-              "date": "2026-11-26"
+              "percentile": 0.30702,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7153,8 +7153,8 @@
           {
             "cve": "CVE-2025-68160",
             "epss": 0.00271,
-            "percentile": 0.12191,
-            "date": "2026-11-26"
+            "percentile": 0.12205,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7220,8 +7220,8 @@
             {
               "cve": "CVE-2025-68160",
               "epss": 0.00271,
-              "percentile": 0.12191,
-              "date": "2026-11-26"
+              "percentile": 0.12205,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7297,8 +7297,8 @@
           {
             "cve": "CVE-2026-45446",
             "epss": 0.00236,
-            "percentile": 0.08818,
-            "date": "2026-11-26"
+            "percentile": 0.08834,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7363,8 +7363,8 @@
             {
               "cve": "CVE-2026-45446",
               "epss": 0.00236,
-              "percentile": 0.08818,
-              "date": "2026-11-26"
+              "percentile": 0.08834,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7440,8 +7440,8 @@
           {
             "cve": "CVE-2026-107493",
             "epss": 0.00148,
-            "percentile": 0.02015,
-            "date": "2026-11-26"
+            "percentile": 0.02035,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7490,8 +7490,8 @@
             {
               "cve": "CVE-2026-107493",
               "epss": 0.00148,
-              "percentile": 0.02015,
-              "date": "2026-11-26"
+              "percentile": 0.02035,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7564,8 +7564,8 @@
           {
             "cve": "CVE-2026-42770",
             "epss": 0.00258,
-            "percentile": 0.10672,
-            "date": "2026-11-26"
+            "percentile": 0.10686,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7630,8 +7630,8 @@
             {
               "cve": "CVE-2026-42770",
               "epss": 0.00258,
-              "percentile": 0.10672,
-              "date": "2026-11-26"
+              "percentile": 0.10686,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7707,8 +7707,8 @@
           {
             "cve": "CVE-2025-69418",
             "epss": 0.00133,
-            "percentile": 0.01392,
-            "date": "2026-11-26"
+            "percentile": 0.01405,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7774,8 +7774,8 @@
             {
               "cve": "CVE-2025-69418",
               "epss": 0.00133,
-              "percentile": 0.01392,
-              "date": "2026-11-26"
+              "percentile": 0.01405,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7838,8 +7838,8 @@
           {
             "cve": "CVE-2025-27587",
             "epss": 0.00692,
-            "percentile": 0.48202,
-            "date": "2026-11-26"
+            "percentile": 0.48251,
+            "date": "2026-11-28"
           }
         ],
         "cwes": [
@@ -7886,8 +7886,8 @@
             {
               "cve": "CVE-2025-27587",
               "epss": 0.00692,
-              "percentile": 0.48202,
-              "date": "2026-11-26"
+              "percentile": 0.48251,
+              "date": "2026-11-28"
             }
           ],
           "cwes": [
@@ -7937,7 +7937,7 @@
   ],
   "source": {
     "type": "sbom-file",
-    "target": "analysis/tests/fixtures/sbom-debian12.json"
+    "target": "tests/fixtures/sbom-debian12.json"
   },
   "distro": {
     "name": "debian",
@@ -8150,122 +8150,122 @@
     "db": {
       "status": {
         "schemaVersion": "v6.1.10",
-        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-11-27T00:21:50Z_1795760531.tar.zst?checksum=sha256%3Ab1f986487adf96493a3f0f2a11c1617ceb00f2a78fa3ee1a7ddbb42c2eb001cf",
-        "built": "2026-11-27T06:22:11Z",
+        "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-11-29T00:23:45Z_1795933213.tar.zst?checksum=sha256%3A93ca664d02b2896bfcd4bc85859d15898d306760c6c156d192fccd3b06d93f23",
+        "built": "2026-11-29T06:20:13Z",
         "path": "/home/operator/Library/Caches/grype/db/6/vulnerability.db",
         "valid": true
       },
       "providers": {
         "alma": {
-          "captured": "2026-11-27T00:21:58Z",
-          "input": "xxh64:93b34ff5befde851"
+          "captured": "2026-11-29T00:24:08Z",
+          "input": "xxh64:286a5e9d33fc1ddb"
         },
         "alpine": {
-          "captured": "2026-11-27T00:22:13Z",
-          "input": "xxh64:e060bfb8388db849"
+          "captured": "2026-11-29T00:24:01Z",
+          "input": "xxh64:4df2e21166c7bfae"
         },
         "amazon": {
-          "captured": "2026-11-27T00:22:09Z",
-          "input": "xxh64:c2131b766d101259"
+          "captured": "2026-11-29T00:23:50Z",
+          "input": "xxh64:f2fd5d81d4b83c25"
         },
         "arch": {
-          "captured": "2026-11-27T00:22:11Z",
-          "input": "xxh64:d3e4aa531c5506fd"
+          "captured": "2026-11-29T00:23:48Z",
+          "input": "xxh64:cfd8a8b37112b238"
         },
         "bitnami": {
-          "captured": "2026-11-27T00:22:16Z",
-          "input": "xxh64:0f7ca5a7d9072aa5"
+          "captured": "2026-11-29T00:23:46Z",
+          "input": "xxh64:522787a27766b6e5"
         },
         "chainguard": {
-          "captured": "2026-11-27T00:22:12Z",
-          "input": "xxh64:426c532ef31d9cbb"
+          "captured": "2026-11-29T00:23:53Z",
+          "input": "xxh64:ed5b2f0d55c038de"
         },
         "chainguard-libraries": {
-          "captured": "2026-11-27T00:22:10Z",
-          "input": "xxh64:2256166d3dae3384"
+          "captured": "2026-11-29T00:24:04Z",
+          "input": "xxh64:39a7268e2a1a7e7e"
         },
         "debian": {
-          "captured": "2026-11-27T00:22:16Z",
-          "input": "xxh64:dd5c6f5a26e5fc6e"
+          "captured": "2026-11-29T00:24:08Z",
+          "input": "xxh64:a083d124716aea59"
         },
         "dhi": {
-          "captured": "2026-11-27T00:22:16Z",
-          "input": "xxh64:b5846edb9e05a5b4"
+          "captured": "2026-11-29T00:24:13Z",
+          "input": "xxh64:64b081067a700086"
         },
         "echo": {
-          "captured": "2026-11-27T00:22:35Z",
-          "input": "xxh64:a546cf7d781df237"
+          "captured": "2026-11-29T00:23:46Z",
+          "input": "xxh64:5b1e5fe849de6677"
         },
         "eol": {
-          "captured": "2026-11-27T00:21:58Z",
-          "input": "xxh64:1e84c1ff674e2761"
+          "captured": "2026-11-29T00:23:56Z",
+          "input": "xxh64:66a48fd7a1709c27"
         },
         "epss": {
-          "captured": "2026-11-27T00:22:08Z",
-          "input": "xxh64:4cc0b7bd3bfb36dc"
+          "captured": "2026-11-29T00:23:58Z",
+          "input": "xxh64:466311558efc853b"
         },
         "fedora": {
-          "captured": "2026-11-27T00:22:08Z",
-          "input": "xxh64:e0577d01755a77e6"
+          "captured": "2026-11-29T00:23:57Z",
+          "input": "xxh64:469bc18352f0bd36"
         },
         "github": {
-          "captured": "2026-11-27T00:22:24Z",
-          "input": "xxh64:d7b6c4475bcbb9fc"
+          "captured": "2026-11-29T00:24:02Z",
+          "input": "xxh64:4192a153531b34d4"
         },
         "govulndb": {
-          "captured": "2026-11-27T00:22:02Z",
-          "input": "xxh64:f2e4c9671ad0036e"
+          "captured": "2026-11-29T00:23:45Z",
+          "input": "xxh64:7c0831ef291b6feb"
         },
         "hummingbird": {
-          "captured": "2026-11-27T00:25:11Z",
-          "input": "xxh64:3de56f7f5b6b8e5b"
+          "captured": "2026-11-29T00:27:13Z",
+          "input": "xxh64:1a6d4dd79add8506"
         },
         "kev": {
-          "captured": "2026-11-27T00:22:05Z",
-          "input": "xxh64:b89e60332a1f2738"
+          "captured": "2026-11-29T00:23:53Z",
+          "input": "xxh64:0bbc18170b40c952"
         },
         "mariner": {
-          "captured": "2026-11-27T00:22:07Z",
-          "input": "xxh64:3a872114b34e29cb"
+          "captured": "2026-11-29T00:24:00Z",
+          "input": "xxh64:04a26817cef60140"
         },
         "minimos": {
-          "captured": "2026-11-27T00:22:05Z",
-          "input": "xxh64:dbc980cc868ac11e"
+          "captured": "2026-11-29T00:23:58Z",
+          "input": "xxh64:8b2100ac76bbc766"
         },
         "nvd": {
-          "captured": "2026-11-27T00:23:16Z",
-          "input": "xxh64:7dbc1a862006b762"
+          "captured": "2026-11-29T00:25:18Z",
+          "input": "xxh64:71d25ac9f0eb93d7"
         },
         "oracle": {
-          "captured": "2026-11-27T00:22:49Z",
-          "input": "xxh64:09e4ffe8a6893dd5"
+          "captured": "2026-11-29T00:24:11Z",
+          "input": "xxh64:7b9e03fac083c8e1"
         },
         "photon": {
-          "captured": "2026-11-27T00:23:33Z",
-          "input": "xxh64:732afeec4696bd21"
+          "captured": "2026-11-29T00:23:52Z",
+          "input": "xxh64:8ed252903fbf6dd0"
         },
         "rhel": {
-          "captured": "2026-11-27T00:23:40Z",
-          "input": "xxh64:c7f7c5d29538b27c"
+          "captured": "2026-11-29T01:46:43Z",
+          "input": "xxh64:793c6da2b5c6b4e9"
         },
         "secureos": {
-          "captured": "2026-11-27T00:21:50Z",
-          "input": "xxh64:bdab01ca25b9e4cd"
+          "captured": "2026-11-29T00:23:47Z",
+          "input": "xxh64:39537994d0f5f3f4"
         },
         "sles": {
-          "captured": "2026-11-27T00:24:21Z",
-          "input": "xxh64:9f3d8bf9bc60ad38"
+          "captured": "2026-11-29T00:26:17Z",
+          "input": "xxh64:291a29b4d8385596"
         },
         "ubuntu": {
-          "captured": "2026-11-27T00:23:06Z",
-          "input": "xxh64:7333b9195ede06ae"
+          "captured": "2026-11-29T00:24:52Z",
+          "input": "xxh64:c3577ebaacc34a05"
         },
         "wolfi": {
-          "captured": "2026-11-27T00:22:02Z",
-          "input": "xxh64:472980be5e683edb"
+          "captured": "2026-11-29T00:23:49Z",
+          "input": "xxh64:f5d4829a0ee73fa1"
         }
       }
     },
-    "timestamp": "2026-11-27T11:12:25.422095+01:00"
+    "timestamp": "2026-11-29T21:44:25.986087+01:00"
   }
 }

@@ -2,17 +2,17 @@
   "schema_version": "1.0.0",
   "probe": {
     "name": "perquisition",
-    "version": "0.0.0-dev",
-    "commit": "dd60b16",
-    "built_at": "2026-11-29T15:58:27Z",
-    "config_sha256": "370d9981391ad558606e6df24b077c1d6770fd9d9720ff2c021029fe9348873a"
+    "version": "0.6.1",
+    "commit": "d2e5561",
+    "built_at": "2026-11-29T20:42:52Z",
+    "config_sha256": "711e87fc887bbb70e3c5927bd3f64998628f6dfede29bcc909eb99d250b87080"
   },
   "audit": {
     "id": "00000000-0000-4000-8000-000000000003",
     "mode": "offline",
-    "started_at": "2026-11-29T15:58:38.076Z",
-    "finished_at": "2026-11-29T15:58:38.080Z",
-    "duration_ms": 3,
+    "started_at": "2026-11-29T20:43:14.498Z",
+    "finished_at": "2026-11-29T20:43:14.503Z",
+    "duration_ms": 5,
     "hostname": "fixture",
     "machine_id": null,
     "boot_id": null,
@@ -48,7 +48,7 @@
     },
     "sample_window_ms": 0,
     "peak_rss_bytes": null,
-    "root": "analysis/tests/fixtures/root",
+    "root": "tests/fixtures/root",
     "requested": [
       "accounts",
       "ansible",
@@ -67,7 +67,9 @@
       "provenance",
       "selinux",
       "sudo",
+      "supervisors",
       "systemd",
+      "vhosts",
       "vpn"
     ],
     "implicit": [],
@@ -494,6 +496,87 @@
       "duration_ms": 0,
       "data": null
     },
+    "supervisors": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "runtime markers were not consulted in --root mode: observed is unknown on every row, and no tmux or screen row is published (our limit, not the image's)"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "supervisors": [],
+        "sources": [
+          {
+            "source": "config",
+            "path": "etc/cron.d",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/crontab",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/dinit.d",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/s6-overlay/s6-rc.d",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/service",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/supervisor/conf.d",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/supervisor/supervisord.conf",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/supervisord.conf",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/supervisord.d",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/sv",
+            "outcome": "absent",
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "var/spool/cron",
+            "outcome": "absent",
+            "detail": null
+          }
+        ]
+      }
+    },
     "systemd": {
       "status": "skipped",
       "error": {
@@ -503,10 +586,77 @@
       "duration_ms": 0,
       "data": null
     },
+    "vhosts": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 1,
+      "data": {
+        "servers": [],
+        "virtual_hosts": [],
+        "providers": [],
+        "sources": [
+          {
+            "source": "config",
+            "path": "etc/apache2/apache2.conf",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/caddy/Caddyfile",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/haproxy/conf.d",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/haproxy/haproxy.cfg",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/httpd/conf/httpd.conf",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/nginx/nginx.conf",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/traefik/traefik.toml",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/traefik/traefik.yaml",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "etc/traefik/traefik.yml",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "root/.config/caddy/autosave.json",
+            "outcome": "absent"
+          },
+          {
+            "source": "config",
+            "path": "var/lib/caddy/.config/caddy/autosave.json",
+            "outcome": "absent"
+          }
+        ]
+      }
+    },
     "vpn": {
       "status": "ok",
       "error": null,
-      "duration_ms": 0,
+      "duration_ms": 1,
       "data": {
         "technologies": [],
         "sources": [
