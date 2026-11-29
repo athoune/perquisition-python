@@ -55,6 +55,7 @@ from dataclasses import field as dataclass_field
 from datetime import date, datetime
 from typing import Any
 
+from .snapshot import SHA256_HEX
 from .view import CAUSE_KINDS, AuditView, NotEvaluable
 
 # The document shape is versioned too: a reader that does not know this number
@@ -71,7 +72,6 @@ OUTCOMES = ("violation", "not_evaluated")
 # rule, because a reader comparing two reports must be able to tell "the rule
 # changed" from "the host changed".
 _RULE_ID = re.compile(r"^[^/\s]+/[^/\s]+$")
-_SHA256 = re.compile(r"^[0-9a-fA-F]{64}$")
 
 _DOCUMENT_KEYS = {
     "contract",
@@ -598,7 +598,7 @@ def _validate_snapshot(snapshot: Any, path: str) -> dict[str, Any]:
     as_of = _parse_date(snapshot["as_of"], f"{path}.as_of")
     sha = _require_str(snapshot["sha256"], f"{path}.sha256")
     _ensure(
-        bool(_SHA256.match(sha)),
+        bool(SHA256_HEX.match(sha)),
         f"{sha!r} is not a sha256: a truncated hash in a provenance record "
         "cannot be verified, so it is a claim rather than a provenance",
         f"{path}.sha256",
@@ -628,7 +628,7 @@ def _validate_observation(entry: Any, path: str) -> dict[str, Any]:
         ) from exc
     sha = _require_str(entry["sha256"], f"{path}.sha256")
     _ensure(
-        bool(_SHA256.match(sha)),
+        bool(SHA256_HEX.match(sha)),
         f"{sha!r} is not a sha256: a measurement nobody can re-fetch must be "
         "reproducible from the record, and a truncated hash is not",
         f"{path}.sha256",

@@ -3,7 +3,7 @@
 The reference library for audits produced by the `perquisition` probe. The probe
 runs on the remote host and prints one JSON envelope on its STDOUT; this library
 validates it, puts it into SQLite, and gives consumers the typed view, the
-findings document, the conformance kit and the SBOM/Grype path.
+snapshot type, the findings document, the conformance kit and the SBOM/Grype path.
 
 The probe collects only: facts, not standards. Everything here is the
 *consumer* side, and the one thing treated as carefully as the probe treats its
