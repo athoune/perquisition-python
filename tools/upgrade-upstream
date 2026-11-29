@@ -136,6 +136,22 @@ def insert_row(text: str, row: str) -> str:
     return "".join(lines[:position]) + f"{indent}{row}\n" + "".join(lines[position:])
 
 
+def library_series_for(rows: list[tuple[str, str, str]], version: str) -> str:
+    """The library series a new row promises.
+
+    The column names the series about to *ship*, not the one running: the
+    `v0.3 | 0.2.x` row was written while pyproject still said 0.1.1, and
+    `tools/release minor` made the promise true afterwards. So a current series
+    that already carries a row has been released and the next minor is the one
+    to promise; a current series with no row of its own is still waiting for
+    its release, and it is the honest answer.
+    """
+    major, minor, _patch = (int(n) for n in version.split("."))
+    current = f"{major}.{minor}.x"
+    released = any(library == current for _, library, _ in rows)
+    return f"{major}.{minor + 1}.x" if released else current
+
+
 def paths_outside(status: str, managed: set[Path], root: Path) -> list[str]:
     """Paths `git status --porcelain` reports that this transaction does not own.
 
@@ -157,9 +173,7 @@ def preflight(branch: str, managed: set[Path]) -> None:
         raise UpgradeError(f"{ROOT} is not a git repository")
 
     # Raw on purpose: see paths_outside — `git()` would strip the first line's marker.
-    status = run(
-        "git", "status", "--porcelain=v1", "--untracked-files=normal"
-    ).stdout
+    status = run("git", "status", "--porcelain=v1", "--untracked-files=normal").stdout
     outside = paths_outside(status, managed, ROOT)
     if outside:
         raise UpgradeError(
@@ -269,32 +283,36 @@ def main(argv: list[str] | None = None) -> int:
         if len(version) != 1:
             raise UpgradeError("pyproject.toml: expected exactly one version line")
         major, minor, _patch = (int(n) for n in version[0].split("."))
-        pairs = {(series_of(r[0]), r[1]) for r in readme_rows}
-        library_series = next(
-            (
-                candidate
-                for candidate in (f"{major}.{minor}.x", f"{major}.{minor + 1}.x")
-                if (probe_series, candidate) not in pairs
-            ),
-            None,
-        )
-        if library_series is None:
+        current_series = f"{major}.{minor}.x"
+        library_series = library_series_for(readme_rows, version[0])
+        # A patch upgrade (v0.6.0 → v0.6.1) writes no row at all: the series is
+        # already there, and a patch never moves the contract.
+        series_in_table = any(series_of(r[0]) == probe_series for r in readme_rows)
+        vendored_before = vendored_tag()
+        if series_in_table and args.tag == vendored_before:
             raise UpgradeError(
-                f"every library series is already paired with {args.tag}: "
-                "either the upgrade happened or the table needs a reader"
+                f"{args.tag} is already vendored with its row: nothing to do"
             )
     except UpgradeError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    needs_minor = int(library_series.split(".")[1]) != minor
     envelope_now = json.loads(FIXTURE.read_text(encoding="utf-8"))["schema_version"]
+    plan = (
+        None
+        if series_in_table
+        else (
+            f"| v{probe_series[0]}.{probe_series[1]} | {library_series} | "
+            f"{'.'.join(envelope_now.split('.')[:2])} |"
+        )
+    )
     print(
         f"probe {args.tag} -> series v{probe_series[0]}.{probe_series[1]}, library {library_series}"
     )
-    print(
-        f"row: | v{probe_series[0]}.{probe_series[1]} | {library_series} | {envelope_now.split('.')[0]}.{envelope_now.split('.')[1]} |"
-    )
+    if plan is None:
+        print(f"row: unchanged — v{probe_series[0]}.{probe_series[1]} already has one")
+    else:
+        print(f"row: {plan}")
     if args.dry_run:
         print(
             "dry run: envelope column shown from the *current* fixture; the real value "
@@ -324,19 +342,20 @@ def main(argv: list[str] | None = None) -> int:
                 "on the probe side — `make fixture` on the tag — before vendoring it"
             )
         schema_major, schema_minor, *_ = fixture["schema_version"].split(".")
-        if (
-            probe_series == series_of(vendored_tag())
-            and (probe_series, library_series) in pairs
-        ):
-            restore()
-            raise UpgradeError(
-                f"{args.tag} is already vendored with its row: nothing to do"
+        if series_in_table:
+            # Patch upgrade: the row for this series already exists in both
+            # tables, and a patch never moves the contract — nothing to write.
+            row = None
+            needs_minor = False
+        else:
+            row = (
+                f"| v{probe_series[0]}.{probe_series[1]} | {library_series} | "
+                f"{schema_major}.{schema_minor} |"
             )
-
-        row = f"| v{probe_series[0]}.{probe_series[1]} | {library_series} | {schema_major}.{schema_minor} |"
-        for document in (README, SPECS):
-            text = document.read_text(encoding="utf-8")
-            document.write_text(insert_row(text, row), encoding="utf-8")
+            for document in (README, SPECS):
+                text = document.read_text(encoding="utf-8")
+                document.write_text(insert_row(text, row), encoding="utf-8")
+            needs_minor = library_series != current_series
 
         if rows_of(README.read_text(encoding="utf-8"), "README.md") != rows_of(
             SPECS.read_text(encoding="utf-8"), "SPECS.md"
@@ -352,21 +371,34 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
+    row_line = (
+        "row: unchanged — v"
+        f"{probe_series[0]}.{probe_series[1]} was already in both tables "
+        "(a patch never moves the contract).\n"
+        if row is None
+        else f"row: {row}, written in README and SPECS from one string.\n"
+    )
+    promise = (
+        f"Not tagged, not pushed: `tools/release minor` makes the {library_series}\n"
+        f"promise true ({version[0]} -> {major}.{minor + 1}.0), and publishing stays yours."
+        if needs_minor
+        else "Not tagged, not pushed: a patch upgrade, so no version promise to keep.\n"
+        "Publishing stays yours — `git push`."
+    )
     message = (
         f"upstream: vendor probe {args.tag}, and the row it earned\n"
         f"\n"
         f"tests/fixtures/UPSTREAM: {args.tag} — the only supported way to move it\n"
         f"is refresh-upstream, which this commit ran with its half-refresh guard.\n"
-        f"schema/envelope.schema.json: {'unchanged' if _SCHEMA_UNCHANGED() else 'updated'} —\n"
-        f"the row therefore carries envelope {schema_major}.{schema_minor}.\n"
+        f"schema/envelope.schema.json: {'unchanged' if _SCHEMA_UNCHANGED() else 'updated'} "
+        f"(envelope {schema_major}.{schema_minor}).\n"
         f"tests/fixtures/audit-offline.json: probe {probe['version']} (commit {probe['commit']}),\n"
         f"{len(fixture['results'])} collectors, root {fixture['audit'].get('root')!r}.\n"
-        f"row: {row}, written in README and SPECS from one string.\n"
+        f"{row_line}"
         f"gates: uv sync --locked, ruff check, ruff format --check, "
         f"pytest ({count[0] if count else '?'} passed) — this run is the pair the row claims.\n"
         f"\n"
-        f"Not tagged, not pushed: `tools/release minor` makes the {library_series} promise\n"
-        f"true ({version[0]} -> {major}.{minor + 1}.0), and publishing stays yours."
+        f"{promise}"
     )
     try:
         git("add", *(str(p) for p in MANAGED))
@@ -380,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    print(f"row: {row}")
+    print(f"row: {row}" if row else "row: unchanged (the series was already there)")
     print(f"gates: sync, ruff, format, pytest {count[0] if count else '?'} passed")
     print(f"committed: {git('rev-parse', '--short', 'HEAD')}")
     if needs_minor:

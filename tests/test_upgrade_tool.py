@@ -124,6 +124,24 @@ def test_indentation_of_a_nested_table_is_kept() -> None:
     assert rows(updated)[0] == ("v0.6", "0.6.x", "1.0")
 
 
+# --- library_series_for: which series a row promises ------------------------
+
+
+def test_a_released_current_series_passes_the_promise_to_the_next_minor() -> None:
+    # pyproject says 0.5.0 and 0.5.x already carries a row — it shipped, so the
+    # row this upgrade writes promises 0.6.x, the release that will carry it.
+    assert upgrade.library_series_for(rows(TABLE), "0.5.0") == "0.6.x"
+
+
+def test_a_series_still_awaiting_its_release_keeps_the_promise() -> None:
+    # No row names 0.5.x yet: the series is current *and* unreleased, and it is
+    # the one being tested right now — promising 0.6.x here would claim a run
+    # that has not happened.
+    without_current = TABLE.replace("| v0.5 | 0.5.x | 1.0 |\n", "")
+    assert rows(without_current)[0] == ("v0.3", "0.4.x", "1.0")
+    assert upgrade.library_series_for(rows(without_current), "0.5.0") == "0.5.x"
+
+
 # --- series_of: what the arguments mean -------------------------------------
 
 
