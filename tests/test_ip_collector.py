@@ -27,6 +27,7 @@ from perquisition.db import connect, load_file
 from perquisition.envelope import load_envelope
 
 FIXTURE = Path(__file__).parent / "fixtures" / "audit-ip.json"
+FIXTURES = FIXTURE.parent
 AUDIT_ID = "00000000-0000-4000-8000-000000000002"
 
 
@@ -82,6 +83,37 @@ def test_addresses_are_flat_and_attributed_to_no_interface(envelope: dict) -> No
     # address, so the list is flat and `dev` may be null.
     assert all("addresses" not in interface for interface in data["interfaces"])
     assert data["routes"] and all("destination" in route for route in data["routes"])
+
+
+def documented_join() -> str:
+    """The `ip` + `network` query, taken from the README itself (not copied)."""
+    text = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    heading = "### The join `ip` + `network`"
+    assert heading in text, f"the README lost its {heading!r} section"
+    start = text.index("```sql", text.index(heading)) + len("```sql")
+    return text[start : text.index("```", start)]
+
+
+@pytest.mark.parametrize("fixture", [FIXTURE, FIXTURES / "audit-offline.json"])
+def test_the_readmes_join_query_executes_and_counts_one_row_per_listener(
+    tmp_path: Path, fixture: Path
+) -> None:
+    # A documented query that no longer runs is a lie with a syntax error in it.
+    # Neither committed fixture carries a listening socket (one is offline, the
+    # other is a container with none), so what this proves is parsing and
+    # cardinality — the joins must not fan a listener out into several rows —
+    # not the CASE behind `boundary`.
+    c = connect(tmp_path / "join.sqlite")
+    try:
+        load_file(c, fixture)
+        rows = c.execute(documented_join()).fetchall()
+        listeners = c.execute(
+            "SELECT COALESCE(SUM(json_array_length(data, '$.sockets')), 0)"
+            " FROM collector_result WHERE collector = 'network'"
+        ).fetchone()[0]
+        assert len(rows) == listeners
+    finally:
+        c.close()
 
 
 def test_the_collectors_notes_reach_the_note_table(

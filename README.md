@@ -138,6 +138,64 @@ FROM collector_result c, json_each(c.data, '$.addresses') a
 WHERE c.collector = 'ip';
 ```
 
+### The join `ip` + `network`
+
+§6.16's reason for a separate collector was this question: *which listener is
+reachable on which prefix* — a join across two `results` entries. The database
+makes it one query, and every column below is a fact the probe published;
+nothing here decides whether an exposure is a problem:
+
+```sql
+WITH addr AS (   -- the addresses, with the interface that carries each one
+    SELECT json_extract(a.value, '$.dev')     AS dev,
+           json_extract(a.value, '$.family')  AS family,
+           json_extract(a.value, '$.address') AS address
+      FROM collector_result c, json_each(c.data, '$.addresses') a
+     WHERE c.collector = 'ip'
+), iface AS (
+    SELECT json_extract(i.value, '$.name')      AS dev,
+           json_extract(i.value, '$.operstate') AS operstate
+      FROM collector_result c, json_each(c.data, '$.interfaces') i
+     WHERE c.collector = 'ip'
+), sock AS (     -- the sockets, with the family their proto implies
+    SELECT json_extract(s.value, '$.proto')         AS proto,
+           json_extract(s.value, '$.local_address') AS address,
+           json_extract(s.value, '$.local_port')    AS port,
+           json_extract(s.value, '$.comm')          AS comm,
+           CASE WHEN json_extract(s.value, '$.proto') LIKE '%6'
+                THEN 'inet6' ELSE 'inet' END        AS family
+      FROM collector_result c, json_each(c.data, '$.sockets') s
+     WHERE c.collector = 'network'
+)
+SELECT sock.proto                       AS proto,
+       sock.address || ':' || sock.port AS socket,
+       sock.comm                        AS comm,
+       CASE WHEN sock.address IN ('0.0.0.0', '::')
+              THEN 'wildcard: every ' || sock.family || ' interface'
+            -- 127/8 is local whether or not the address is assigned: the
+            -- stub resolver binds 127.0.0.53, which no interface carries.
+            WHEN sock.address LIKE '127.%' OR sock.address = '::1'
+              THEN 'loopback'
+            WHEN addr.dev IS NULL
+              THEN 'address not in the ip facts'
+            ELSE addr.dev
+                 || CASE WHEN iface.operstate = 'up' THEN ''
+                         ELSE ' (' || iface.operstate || ')' END
+       END                              AS boundary
+  FROM sock
+  LEFT JOIN addr  ON addr.family = sock.family AND addr.address = sock.address
+  LEFT JOIN iface ON iface.dev = addr.dev
+ ORDER BY sock.address, sock.port;
+```
+
+Two assumptions, stated rather than hidden: a `::` wildcard is expanded over
+`inet6` interfaces only — whether a v6 socket also carries v4 is `IPV6_V6ONLY`,
+a fact the envelope does not collect — and `boundary` names the interface the
+address lives on, not what routing then does with it. A `wildcard:` socket
+reaches every interface of its family, which is exactly why the interesting
+ones are worth finding: ssh and a published container port look identical in a
+`LISTEN` list.
+
 ## Grype
 
 ```sh
