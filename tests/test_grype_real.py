@@ -43,7 +43,7 @@ def test_real_scan_finds_the_fixture_openssl(tmp_path, capsys) -> None:
     out = capsys.readouterr().out
     assert "vs debian:12" in out
 
-    report_path = db.parent / "audit-grype" / f"report-{AUDIT_ID}.json"
+    report_path = db.parent / "audit-grype" / f"report-{AUDIT_ID}-host.json"
     report = json.loads(report_path.read_text())
     assert report["distro"] == {"name": "debian", "version": "12", "idLike": ["debian"]}
     # openssl 3.0.11-1~deb12u2 is years behind debian 12's current package: a

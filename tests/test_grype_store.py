@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from perquisition.db import DatabaseError, record_grype_run
+from perquisition.db import DatabaseError, create_schema, record_grype_run
 from conftest import AUDIT_ID, REPORT_FIXTURE
 
 META = dict(
@@ -92,3 +92,57 @@ def test_run_rows_cascade_with_the_audit(conn) -> None:
     conn.execute("DELETE FROM audit WHERE audit_id = ?", (AUDIT_ID,))
     assert conn.execute("SELECT COUNT(*) FROM grype_run").fetchone()[0] == 0
     assert conn.execute("SELECT COUNT(*) FROM vulnerability").fetchone()[0] == 0
+
+
+def test_a_run_records_which_document_it_scanned(conn) -> None:
+    run = record_grype_run(
+        conn, AUDIT_ID, report=_report(), **META, scope="container:5c2de2e0541a"
+    )
+    row = conn.execute("SELECT scope FROM grype_run WHERE run = ?", (run,)).fetchone()
+    assert row["scope"] == "container:5c2de2e0541a"
+
+
+def test_a_pre_scope_database_migrates_and_records_the_fact(conn) -> None:
+    # Rebuild grype_run exactly as it was before scopes existed: CREATE TABLE
+    # IF NOT EXISTS cannot add a column to it, and an un-migrated table would
+    # reject the very first scoped INSERT.
+    conn.execute("DROP TABLE vulnerability")
+    conn.execute("DROP TABLE grype_run")
+    conn.execute(
+        """CREATE TABLE grype_run (
+            audit_id     TEXT NOT NULL REFERENCES audit(audit_id) ON DELETE CASCADE,
+            run          INTEGER NOT NULL,
+            ran_at       TEXT NOT NULL,
+            grype_version TEXT NOT NULL,
+            distro       TEXT NOT NULL,
+            report_distro TEXT NOT NULL,
+            db_schema    TEXT,
+            db_built     TEXT,
+            config_sha256 TEXT NOT NULL,
+            sbom_path    TEXT,
+            sbom_sha256  TEXT,
+            report_path  TEXT,
+            report_sha256 TEXT,
+            matches      INTEGER NOT NULL,
+            PRIMARY KEY (audit_id, run)
+        )"""
+    )
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(grype_run)")}
+    assert "scope" not in cols
+
+    # What any grype run does first against a database it did not create.
+    create_schema(conn)
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(grype_run)")}
+    assert "scope" in cols
+
+    # A row written the old way (no scope column) records the fact about those
+    # historical runs: they scanned the host document — the only one the tool
+    # used to build.
+    conn.execute(
+        "INSERT INTO grype_run (audit_id, run, ran_at, grype_version, distro,"
+        " report_distro, config_sha256, matches)"
+        " VALUES (?, 1, '2026-11-27T00:00:00Z', '0.100.0', 'debian:12',"
+        " 'debian:12', ?, 0)",
+        (AUDIT_ID, "d" * 64),
+    )
+    assert conn.execute("SELECT scope FROM grype_run").fetchone()[0] == "host"

@@ -10,9 +10,11 @@ from perquisition.sbom import (
     DistroError,
     audit_distro,
     build_sbom,
+    container_distro,
     purl_for,
     write_sbom,
 )
+from conftest import add_container
 
 AUDIT_ID = "00000000-0000-4000-8000-000000000001"
 
@@ -140,3 +142,56 @@ def test_distro_override_reaches_the_document(conn) -> None:
         c for c in sbom["components"] if c.get("purl", "").startswith("pkg:deb/ubuntu/")
     ]
     assert len(ubuntu_components) == 3  # the versionless one still has no purl
+
+
+def test_host_scope_excludes_container_records(conn) -> None:
+    # One document per scope starts here: the host document must not carry a
+    # single container record. The mixing is what let one distro namespace lie
+    # for every container on the host.
+    add_container(conn, records=2)
+    host = build_sbom(conn, AUDIT_ID)
+    assert len(host["components"]) == 4  # the fixture's four, unchanged
+    names = {c["name"] for c in host["components"]}
+    assert not any(n.startswith("in-container-") for n in names)
+    meta = {p["name"]: p["value"] for p in host["metadata"]["properties"]}
+    assert meta["perquisition:scope"] == "host"
+
+
+def test_container_scope_is_namespaced_by_its_own_distro(conn) -> None:
+    cid = add_container(conn, distro={"id": "alpine", "version_id": "3.21"})
+    doc = build_sbom(conn, AUDIT_ID, container=cid)
+    assert doc["metadata"]["component"] == {
+        "type": "operating-system",
+        "name": "alpine",
+        "version": "3.21",
+    }
+    assert len(doc["components"]) == 2  # only its own records, never the host's
+    purls = [c["purl"] for c in doc["components"]]
+    assert purls and all(p.startswith("pkg:apk/alpine/") for p in purls)
+    meta = {p["name"]: p["value"] for p in doc["metadata"]["properties"]}
+    assert meta["perquisition:scope"] == f"container:{cid}"
+    assert meta["perquisition:container_name"] == "forgejo"
+    assert meta["perquisition:container_image"] == "codeberg.org/forgejo/forgejo:16"
+
+
+def test_container_without_a_distro_is_refused(conn) -> None:
+    # The host's distro is never a fallback: that is the exact failure this
+    # split exists to prevent (an Alpine container scanned as Ubuntu).
+    cid = add_container(conn, distro=None)
+    with pytest.raises(DistroError, match="has no distro"):
+        build_sbom(conn, AUDIT_ID, container=cid)
+    with pytest.raises(DistroError, match="--container-distro 5c2de2e0541a"):
+        container_distro(conn, AUDIT_ID, cid)
+
+
+def test_container_distro_needs_a_version(conn) -> None:
+    # Same doctrine as the host's audit_distro: a missing VERSION_ID would
+    # silently read as "not this distro" downstream.
+    cid = add_container(conn, distro={"id": "alpine", "version_id": None})
+    with pytest.raises(DistroError, match="has no distro"):
+        container_distro(conn, AUDIT_ID, cid)
+
+
+def test_unknown_container_id_is_refused(conn) -> None:
+    with pytest.raises(DistroError, match="is not in this audit"):
+        container_distro(conn, AUDIT_ID, "deadbeefcafe")

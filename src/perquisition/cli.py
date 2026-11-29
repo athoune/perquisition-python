@@ -22,7 +22,15 @@ from .db import (
     record_grype_run,
 )
 from .envelope import EnvelopeError
-from .sbom import DistroError, audit_distro, build_sbom, write_json, write_sbom
+from .sbom import (
+    DistroError,
+    audit_distro,
+    build_sbom,
+    container_distro,
+    containers_of,
+    write_json,
+    write_sbom,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,6 +83,17 @@ def _build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--out",
         help="directory for the SBOM and report files (default: <db>-grype/ beside the database)",
+    )
+    scan.add_argument(
+        "--container-distro",
+        action="append",
+        metavar="ID=id:version",
+        default=[],
+        help=(
+            "assert one container's distro when the audit has none (repeatable;"
+            " containers[].distro is null for distroless images and for audits"
+            " older than the field)"
+        ),
     )
     scan.add_argument(
         "--distro",
@@ -158,12 +177,13 @@ def _cmd_summary(args: argparse.Namespace) -> int:
             print(f"  packages: {packages[1]} records, {packages[0]} managers")
             if has_runs:
                 for run in conn.execute(
-                    "SELECT run, grype_version, matches, db_built, distro"
+                    "SELECT run, scope, grype_version, matches, db_built, distro"
                     " FROM grype_run WHERE audit_id = ? ORDER BY run",
                     (audit["audit_id"],),
                 ):
                     print(
-                        f"  grype run {run['run']}: {run['matches']} matches"
+                        f"  grype run {run['run']} scope {run['scope']}:"
+                        f" {run['matches']} matches"
                         f" vs {run['distro']} (grype {run['grype_version']},"
                         f" db built {run['db_built']})"
                     )
@@ -204,6 +224,21 @@ def _parse_distro(value: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
+def _parse_container_distros(values: list[str]) -> dict[str, tuple[str, str]]:
+    """--container-distro <container-id>=<id:version>, repeatable."""
+    out: dict[str, tuple[str, str]] = {}
+    for value in values:
+        container_id, sep, distro = value.partition("=")
+        parts = distro.replace("@", ":").split(":") if sep else []
+        if not container_id or len(parts) != 2 or not all(parts):
+            raise grype_tool.GrypeError(
+                "--container-distro must be container-id=id:version"
+                f" (e.g. 5c2de2e0541a=alpine:3.21), got {value!r}"
+            )
+        out[container_id] = (parts[0], parts[1])
+    return out
+
+
 def _cmd_grype(args: argparse.Namespace) -> int:
     conn = connect(args.db)
     try:
@@ -218,70 +253,120 @@ def _cmd_grype(args: argparse.Namespace) -> int:
             raise DatabaseError(
                 f"audit {audit_id} has no packages loaded; nothing to scan"
             )
-        distro = _parse_distro(args.distro) if args.distro else audit_distro(conn, audit_id)
-        distro_str = f"{distro[0]}:{distro[1]}"
+        # One document per scope: the host first — its distro refusal is the
+        # one that stops everything — then every container the audit reported.
+        # A container is never folded into the host's document: its purls are
+        # namespaced by a distro the host does not run.
+        overrides = _parse_container_distros(args.container_distro or [])
+        scopes: list[tuple[str, str | None]] = [("host", None)]
+        for container in containers_of(conn, audit_id):
+            records = conn.execute(
+                "SELECT COUNT(*) FROM package WHERE audit_id = ? AND container = ?",
+                (audit_id, container["id"]),
+            ).fetchone()[0]
+            if records == 0:
+                # Explicit, not silent: an inventory with no records has
+                # nothing to scan, and saying so is not a failure.
+                print(
+                    f"scope container:{container['id']}: 0 packages —"
+                    " no document (nothing to scan)"
+                )
+                continue
+            scopes.append((f"container:{container['id']}", container["id"]))
 
-        sbom = build_sbom(conn, audit_id, distro)
         out = (
             Path(args.out)
             if args.out
             else Path(args.db).parent / (Path(args.db).stem + "-grype")
         )
-        sbom_path = out / f"sbom-{audit_id}.json"
-        sbom_sha = write_sbom(sbom, sbom_path)
+        grype_bin: str | None = None
+        status: dict | None = None
 
-        grype_bin = grype_tool.locate()
-        status = grype_tool.db_status(grype_bin, timeout=args.timeout)
-        grype_tool.require_valid_db(status)
-        report, _stderr = grype_tool.scan(
-            grype_bin, sbom_path, distro_str, timeout=args.timeout
-        )
-        echo = grype_tool.check_report_distro(report, *distro)
+        for scope, container_id in scopes:
+            try:
+                if container_id is None:
+                    distro = (
+                        _parse_distro(args.distro)
+                        if args.distro
+                        else audit_distro(conn, audit_id)
+                    )
+                elif container_id in overrides:
+                    distro = overrides[container_id]
+                else:
+                    distro = container_distro(conn, audit_id, container_id)
+            except DistroError as exc:
+                if container_id is None:
+                    raise  # the host's distro is not optional
+                # Refused for this scope only: scoping the refusal is the
+                # whole point of scoping the scan. The reason — and the
+                # --container-distro escape it carries — is printed, not
+                # swallowed, and the host's scan is unaffected.
+                print(f"scope {scope}: SKIPPED — {exc}")
+                continue
+            distro_str = f"{distro[0]}:{distro[1]}"
+            suffix = "host" if container_id is None else f"container-{container_id}"
 
-        report_path = out / f"report-{audit_id}.json"
-        report_sha = write_json(report, report_path)
-        run = record_grype_run(
-            conn,
-            audit_id,
-            report=report,
-            distro=distro_str,
-            report_distro=echo,
-            grype_version=grype_tool.grype_version(report),
-            db_schema=status.get("schemaVersion"),
-            db_built=status.get("built"),
-            config_sha256=grype_tool.config_fingerprint(report),
-            sbom_path=str(sbom_path),
-            sbom_sha256=sbom_sha,
-            report_path=str(report_path),
-            report_sha256=report_sha,
-        )
-        severities = conn.execute(
-            "SELECT severity, COUNT(*) AS n FROM vulnerability"
-            " WHERE audit_id = ? AND run = ? GROUP BY severity",
-            (audit_id, run),
-        ).fetchall()
+            sbom = build_sbom(conn, audit_id, distro, container=container_id)
+            sbom_path = out / f"sbom-{audit_id}-{suffix}.json"
+            sbom_sha = write_sbom(sbom, sbom_path)
+
+            if grype_bin is None:
+                # After the first SBOM is on disk, on purpose: when grype's own
+                # database is unusable, the document that caused it must exist
+                # to be inspected, and the refusal keeps its wording.
+                grype_bin = grype_tool.locate()
+                status = grype_tool.db_status(grype_bin, timeout=args.timeout)
+                grype_tool.require_valid_db(status)
+
+            report, _stderr = grype_tool.scan(
+                grype_bin, sbom_path, distro_str, timeout=args.timeout
+            )
+            echo = grype_tool.check_report_distro(report, *distro)
+
+            report_path = out / f"report-{audit_id}-{suffix}.json"
+            report_sha = write_json(report, report_path)
+            run = record_grype_run(
+                conn,
+                audit_id,
+                report=report,
+                distro=distro_str,
+                report_distro=echo,
+                grype_version=grype_tool.grype_version(report),
+                db_schema=status.get("schemaVersion"),
+                db_built=status.get("built"),
+                config_sha256=grype_tool.config_fingerprint(report),
+                sbom_path=str(sbom_path),
+                sbom_sha256=sbom_sha,
+                report_path=str(report_path),
+                report_sha256=report_sha,
+                scope=scope,
+            )
+            severities = conn.execute(
+                "SELECT severity, COUNT(*) AS n FROM vulnerability"
+                " WHERE audit_id = ? AND run = ? GROUP BY severity",
+                (audit_id, run),
+            ).fetchall()
+            order = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Negligible": 4}
+            breakdown = ", ".join(
+                f"{row['severity'] or 'unknown'}={row['n']}"
+                for row in sorted(
+                    severities, key=lambda r: (order.get(r["severity"], 9), r["severity"] or "")
+                )
+            )
+            total = sum(row["n"] for row in severities)
+            print(
+                f"run {run} scope {scope}: {total} matches"
+                + (f" ({breakdown})" if breakdown else "")
+                + f" vs {distro_str}"
+            )
+            print(
+                f"  grype {grype_tool.grype_version(report)}, db built"
+                f" {status.get('built')} ({status.get('schemaVersion')})"
+            )
+            print(f"  sbom:    {sbom_path}  sha256={sbom_sha}")
+            print(f"  report:  {report_path}  sha256={report_sha}")
     finally:
         conn.close()
-
-    order = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Negligible": 4}
-    breakdown = ", ".join(
-        f"{row['severity'] or 'unknown'}={row['n']}"
-        for row in sorted(
-            severities, key=lambda r: (order.get(r["severity"], 9), r["severity"] or "")
-        )
-    )
-    total = sum(row["n"] for row in severities)
-    print(
-        f"run {run} for audit {audit_id}: {total} matches"
-        + (f" ({breakdown})" if breakdown else "")
-        + f" vs {distro_str}"
-    )
-    print(
-        f"  grype {grype_tool.grype_version(report)}, db built"
-        f" {status.get('built')} ({status.get('schemaVersion')})"
-    )
-    print(f"  sbom:    {sbom_path}  sha256={sbom_sha}")
-    print(f"  report:  {report_path}  sha256={report_sha}")
     return 0
 
 

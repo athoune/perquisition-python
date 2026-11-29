@@ -6,7 +6,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from conftest import AUDIT_ID, FIXTURE, REPORT_FIXTURE
+from conftest import AUDIT_ID, FIXTURE, REPORT_FIXTURE, add_container
 from perquisition.cli import main
 
 
@@ -41,8 +41,8 @@ def test_grype_end_to_end(
     assert "vs debian:12" in out
 
     out_dir = db.parent / "audit-grype"
-    assert (out_dir / f"sbom-{AUDIT_ID}.json").exists()
-    report_file = out_dir / f"report-{AUDIT_ID}.json"
+    assert (out_dir / f"sbom-{AUDIT_ID}-host.json").exists()
+    report_file = out_dir / f"report-{AUDIT_ID}-host.json"
     assert report_file.exists()
 
     conn = sqlite3.connect(db)
@@ -101,8 +101,8 @@ def test_invalid_db_stops_before_the_scan(
     (argv,) = grype_argv()
     assert argv[:2] == ["db", "status"]
     out_dir = db.parent / "audit-grype"
-    assert (out_dir / f"sbom-{AUDIT_ID}.json").exists()
-    assert not (out_dir / f"report-{AUDIT_ID}.json").exists()
+    assert (out_dir / f"sbom-{AUDIT_ID}-host.json").exists()
+    assert not (out_dir / f"report-{AUDIT_ID}-host.json").exists()
 
 
 def test_scan_failure_stores_nothing_but_keeps_the_sbom(
@@ -120,7 +120,7 @@ def test_scan_failure_stores_nothing_but_keeps_the_sbom(
     finally:
         conn.close()
     # The SBOM survives: it is what the failing run would need to be re-sent.
-    assert (db.parent / "audit-grype" / f"sbom-{AUDIT_ID}.json").exists()
+    assert (db.parent / "audit-grype" / f"sbom-{AUDIT_ID}-host.json").exists()
 
 
 def test_malformed_distro_flag_is_usage_shaped(
@@ -166,3 +166,110 @@ def test_audit_without_packages_has_nothing_to_scan(
     capsys.readouterr()
     assert main(["grype", "--db", str(db)]) == 1
     assert "no packages" in capsys.readouterr().err
+
+
+def test_one_document_per_scope(fake_grype, tmp_path, capsys) -> None:
+    db = _loaded_db(tmp_path, capsys)
+    cid = "5c2de2e0541a"
+    conn = sqlite3.connect(db)
+    try:
+        add_container(conn, distro={"id": "debian", "version_id": "12"}, records=2)
+    finally:
+        conn.close()
+    capsys.readouterr()
+
+    assert main(["grype", "--db", str(db)]) == 0
+    out = capsys.readouterr().out
+    assert "run 1 scope host:" in out and "vs debian:12" in out
+    assert f"run 2 scope container:{cid}:" in out
+
+    out_dir = db.parent / "audit-grype"
+    assert (out_dir / f"sbom-{AUDIT_ID}-host.json").exists()
+    assert (out_dir / f"sbom-{AUDIT_ID}-container-{cid}.json").exists()
+    assert (out_dir / f"report-{AUDIT_ID}-container-{cid}.json").exists()
+
+    conn = sqlite3.connect(db)
+    try:
+        scopes = [
+            row[0]
+            for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
+        ]
+        runs = dict(
+            conn.execute(
+                "SELECT run, COUNT(*) FROM vulnerability GROUP BY run"
+            ).fetchall()
+        )
+    finally:
+        conn.close()
+    assert scopes == ["host", f"container:{cid}"]
+    assert sorted(runs) == [1, 2]  # each document's matches stay on its own run
+
+
+def test_container_without_a_distro_is_skipped_and_the_host_still_scans(
+    fake_grype, tmp_path, capsys
+) -> None:
+    db = _loaded_db(tmp_path, capsys)
+    cid = "5c2de2e0541a"
+    conn = sqlite3.connect(db)
+    try:
+        add_container(conn, distro=None, records=2)
+    finally:
+        conn.close()
+    capsys.readouterr()
+
+    assert main(["grype", "--db", str(db)]) == 0
+    out = capsys.readouterr().out
+    # The refusal is named, actionable, and scoped: it never silently drops a
+    # container into the host's document, and it never blocks the host scan.
+    assert f"scope container:{cid}: SKIPPED" in out
+    assert "has no distro" in out
+    assert "--container-distro" in out
+    assert "run 1 scope host:" in out
+
+    out_dir = db.parent / "audit-grype"
+    assert (out_dir / f"sbom-{AUDIT_ID}-container-{cid}.json").exists() is False
+    conn = sqlite3.connect(db)
+    try:
+        runs = conn.execute("SELECT COUNT(*) FROM grype_run").fetchone()[0]
+    finally:
+        conn.close()
+    assert runs == 1
+
+
+def test_container_distro_override_unblocks_the_scope(
+    fake_grype, tmp_path, capsys
+) -> None:
+    db = _loaded_db(tmp_path, capsys)
+    cid = "5c2de2e0541a"
+    conn = sqlite3.connect(db)
+    try:
+        add_container(conn, distro=None, records=2)
+    finally:
+        conn.close()
+    capsys.readouterr()
+
+    assert (
+        main(["grype", "--db", str(db), "--container-distro", f"{cid}=debian:12"])
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert f"run 2 scope container:{cid}:" in out
+    assert "vs debian:12" in out
+    conn = sqlite3.connect(db)
+    try:
+        scopes = [
+            row[0]
+            for row in conn.execute("SELECT scope FROM grype_run ORDER BY run")
+        ]
+    finally:
+        conn.close()
+    assert scopes == ["host", f"container:{cid}"]
+
+
+def test_malformed_container_distro_flag_is_usage_shaped(
+    fake_grype, tmp_path, capsys
+) -> None:
+    db = _loaded_db(tmp_path, capsys)
+    capsys.readouterr()
+    assert main(["grype", "--db", str(db), "--container-distro", "debian:12"]) == 1
+    assert "container-id=id:version" in capsys.readouterr().err

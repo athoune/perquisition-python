@@ -132,3 +132,69 @@ def grype_argv(tmp_path: Path):
         return [json.loads(line) for line in log.read_text().splitlines()]
 
     return read
+
+
+# The shape a loaded audit must have for scope tests: package rows tagged with
+# a container's short id, plus the `data.containers` entry `containers[].distro`
+# is read from. Both halves matter — the probe writes the short id in both
+# places, and the distro lives only in the second one.
+DEFAULT_CONTAINER_DISTRO = {"id": "alpine", "version_id": "3.21"}
+
+
+def add_container(
+    conn,
+    *,
+    cid: str = "5c2de2e0541a",
+    name: str = "forgejo",
+    image: str = "codeberg.org/forgejo/forgejo:16",
+    distro: dict | None = DEFAULT_CONTAINER_DISTRO,
+    records: int = 2,
+    manager: str = "apk",
+) -> str:
+    """Give the loaded fixture audit one container; returns its short id.
+
+    `distro=None` mirrors an image with no os-release (distroless, or a probe
+    older than the field) — the case that must be refused rather than answered
+    with the host's identity.
+    """
+    for i in range(records):
+        conn.execute(
+            "INSERT INTO package (audit_id, position, manager, name, version,"
+            " arch, db, container) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                AUDIT_ID,
+                1000 + i,
+                manager,
+                f"in-container-{i}",
+                "1.0",
+                "aarch64",
+                "/lib/apk/db/installed",
+                cid,
+            ),
+        )
+    row = conn.execute(
+        "SELECT data FROM collector_result WHERE audit_id = ?"
+        " AND collector = 'packages'",
+        (AUDIT_ID,),
+    ).fetchone()
+    # row[0], not row["data"]: this helper serves both perquisition's Row
+    # connections and the plain sqlite3.connect the CLI tests use.
+    data = json.loads(row[0])
+    containers = data.setdefault("containers", [])
+    containers[:] = [c for c in containers if c.get("id") != cid]
+    containers.append(
+        {
+            "id": cid,
+            "name": name,
+            "image": image,
+            "distro": distro,
+            "packages": records,
+        }
+    )
+    conn.execute(
+        "UPDATE collector_result SET data = ? WHERE audit_id = ?"
+        " AND collector = 'packages'",
+        (json.dumps(data), AUDIT_ID),
+    )
+    conn.commit()
+    return cid

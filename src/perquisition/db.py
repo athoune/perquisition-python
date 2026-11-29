@@ -120,6 +120,7 @@ CREATE INDEX IF NOT EXISTS idx_note_collector ON note (audit_id, collector);
 CREATE TABLE IF NOT EXISTS grype_run (
     audit_id       TEXT NOT NULL REFERENCES audit(audit_id) ON DELETE CASCADE,
     run            INTEGER NOT NULL,
+    scope          TEXT NOT NULL DEFAULT 'host',  -- host | container:<id>
     ran_at         TEXT NOT NULL,
     grype_version  TEXT NOT NULL,
     distro         TEXT NOT NULL,         -- exactly what was passed: debian:12
@@ -175,6 +176,23 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 def create_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_DDL)
+    _migrate(conn)
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns a newer code expects to an older database.
+
+    `CREATE TABLE IF NOT EXISTS` cannot add a column: a grype_run built before
+    scopes existed would reject every new INSERT as an unknown column. The
+    default states what those historical rows were — host scans of the single
+    document this tool used to build — which is a fact, not a guess.
+    """
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(grype_run)")}
+    if "scope" not in columns:
+        with conn:
+            conn.execute(
+                "ALTER TABLE grype_run ADD COLUMN scope TEXT NOT NULL DEFAULT 'host'"
+            )
 
 
 def load_file(
@@ -242,9 +260,13 @@ def record_grype_run(
     sbom_sha256: str | None = None,
     report_path: str | None = None,
     report_sha256: str | None = None,
+    scope: str = "host",
     ran_at: str | None = None,
 ) -> int:
     """Store one grype run and every match of its report; returns the run number.
+
+    `scope` names the document the run scanned (host | container:<id>), so a
+    replay history stays attributable per document.
 
     The caller has already validated the report shape and cross-checked the
     echoed distro; this function projects `matches[]` into rows and keeps the
@@ -263,14 +285,15 @@ def record_grype_run(
             conn.execute(
                 """
                 INSERT INTO grype_run
-                    (audit_id, run, ran_at, grype_version, distro, report_distro,
-                     db_schema, db_built, config_sha256, sbom_path, sbom_sha256,
-                     report_path, report_sha256, matches)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (audit_id, run, scope, ran_at, grype_version, distro,
+                     report_distro, db_schema, db_built, config_sha256,
+                     sbom_path, sbom_sha256, report_path, report_sha256, matches)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     audit_id,
                     run,
+                    scope,
                     ran_at or _now(),
                     grype_version,
                     distro,

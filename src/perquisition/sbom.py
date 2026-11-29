@@ -19,6 +19,11 @@ Three decisions, each a place where a plausible SBOM would have been wrong:
   unpacked have no version; a component without a version cannot be matched
   against a vulnerability record, which is the honest outcome, and the record
   says so with a property instead of receiving a fabricated "0".
+- **One document per scope.** The host and each container are separate SBOMs,
+  namespaced by their *own* distro: a container's packages stamped with the
+  host's distro are matched against advisories they do not belong to, and
+  against version schemes they do not use. A scope whose distro is unknown is
+  refused, never folded into another scope's document.
 """
 
 from __future__ import annotations
@@ -76,20 +81,102 @@ def audit_distro(conn, audit_id: str) -> tuple[str, str]:
     return str(distro_id), str(version_id)
 
 
-def build_sbom(conn, audit_id: str, distro: tuple[str, str] | None = None) -> dict[str, Any]:
-    """Return the CycloneDX document for one audit's packages.
+def containers_of(conn, audit_id: str) -> list[dict[str, Any]]:
+    """The containers this audit reported, with their own distro facts.
 
-    `distro` overrides the facts (the CLI does this for --distro); when it is
-    None the audit's own distribution facts are read, or DistroError is raised.
+    Read from the packages collector's `data.containers` — the same row
+    audit_distro reads — because that is where `containers[].distro` lives:
+    `{id, version_id}` per image, null when the image carries none.
     """
+    row = conn.execute(
+        "SELECT data FROM collector_result"
+        " WHERE audit_id = ? AND collector = 'packages'",
+        (audit_id,),
+    ).fetchone()
+    if row is None or row["data"] is None:
+        return []
+    containers: list[dict[str, Any]] = []
+    for c in json.loads(row["data"]).get("containers") or []:
+        cid = str(c.get("id") or "")
+        if not cid:
+            continue
+        containers.append(
+            {
+                "id": cid,
+                "name": str(c.get("name") or ""),
+                "image": str(c.get("image") or ""),
+                "distro": c.get("distro") or None,
+            }
+        )
+    return containers
+
+
+def container_distro(conn, audit_id: str, container_id: str) -> tuple[str, str]:
+    """(id, version_id) of the container's own distribution.
+
+    Same doctrine as audit_distro: a container scanned against a distro it does
+    not run is the same false negative one scope over — so a missing or
+    incomplete `containers[].distro` (distroless image, or a probe older than
+    the field) is refused with the assertion that would unblock it, never
+    defaulted to the host's identity.
+    """
+    known = {c["id"]: c for c in containers_of(conn, audit_id)}
+    if container_id not in known:
+        raise DistroError(
+            f"audit {audit_id}: container {container_id} is not in this audit"
+            " (data.packages.containers); there is nothing to namespace its"
+            " packages with"
+        )
+    distro = known[container_id].get("distro") or {}
+    distro_id, version_id = distro.get("id"), distro.get("version_id")
+    if not distro_id or not version_id:
+        raise DistroError(
+            f"audit {audit_id}: container {container_id} has no distro"
+            f" (containers[].distro = {distro!r}: distroless image, or a probe"
+            f" older than the field); pass --container-distro"
+            f" {container_id}=id:version if you know better"
+        )
+    return str(distro_id), str(version_id)
+
+
+def build_sbom(
+    conn,
+    audit_id: str,
+    distro: tuple[str, str] | None = None,
+    *,
+    container: str | None = None,
+) -> dict[str, Any]:
+    """Return the CycloneDX document for one *scope's* packages.
+
+    The scope is the host (`container=None`) or one container, never a
+    mixture: the document's distro namespaces every purl in it, so a scope
+    without its own distro is not a thinner document — it is a wrong answer
+    waiting to be trusted. `distro` overrides the facts (the CLI does this for
+    --distro and --container-distro); when it is None, the scope's own facts
+    are read — audit_distro for the host, container_distro for a container —
+    or DistroError is raised.
+    """
+    scope = "host" if container is None else f"container:{container}"
     if distro is None:
-        distro = audit_distro(conn, audit_id)
+        distro = (
+            audit_distro(conn, audit_id)
+            if container is None
+            else container_distro(conn, audit_id, container)
+        )
     distro_id, version_id = distro
 
-    rows = conn.execute(
-        "SELECT * FROM package WHERE audit_id = ? ORDER BY position",
-        (audit_id,),
-    ).fetchall()
+    if container is None:
+        rows = conn.execute(
+            "SELECT * FROM package WHERE audit_id = ?"
+            " AND (container IS NULL OR container = '') ORDER BY position",
+            (audit_id,),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT * FROM package WHERE audit_id = ? AND container = ?"
+            " ORDER BY position",
+            (audit_id, container),
+        ).fetchall()
 
     components: list[dict[str, Any]] = []
     for row in rows:
@@ -97,6 +184,26 @@ def build_sbom(conn, audit_id: str, distro: tuple[str, str] | None = None) -> di
     # Deterministic document: same audit, same bytes, regardless of row order
     # accidents (SPECS.md's determinism rule, inherited).
     components.sort(key=lambda c: (c.get("purl") or "", c["name"], c.get("version") or ""))
+
+    # The scope travels inside the document: a file that leaves this tool must
+    # say which system it describes, or the next reader re-mixes what has just
+    # been separated.
+    metadata_properties: list[dict[str, str]] = [
+        {"name": "perquisition:scope", "value": scope}
+    ]
+    if container is not None:
+        for info in containers_of(conn, audit_id):
+            if info["id"] != container:
+                continue
+            if info["name"]:
+                metadata_properties.append(
+                    {"name": "perquisition:container_name", "value": info["name"]}
+                )
+            if info["image"]:
+                metadata_properties.append(
+                    {"name": "perquisition:container_image", "value": info["image"]}
+                )
+            break
 
     sbom: dict[str, Any] = {
         "bomFormat": "CycloneDX",
@@ -117,6 +224,7 @@ def build_sbom(conn, audit_id: str, distro: tuple[str, str] | None = None) -> di
                 "name": distro_id,
                 "version": version_id,
             },
+            "properties": metadata_properties,
         },
         "components": components,
     }
