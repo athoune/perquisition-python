@@ -331,7 +331,11 @@ perquisition-analysis verify  FINDINGS.json --audit AUDIT.json
    (`.github/workflows/ci.yml`) runs them on `requires-python`'s floor, before
    the suite: a finding is a red job, not a note somebody reads later. The
    pin *is* the rule set — no `select` list to keep in step with it (§2's one
-   source of truth, applied to tooling).
+   source of truth, applied to tooling). One rule is written down as
+   disabled — `E501`, line length — because the formatter owns line breaking
+   and the lines it cannot break (help text, a message, a docstring
+   headline) could only be satisfied by `# noqa`, and a silenced gate is a
+   gate nobody reads.
 
 ## 8. Confidentiality
 
