@@ -43,7 +43,9 @@ NEW_OWNER_DATA = {
 }
 
 
-def add_containers_collector(conn, data: dict | None = None, status: str = "ok") -> None:
+def add_containers_collector(
+    conn, data: dict | None = None, status: str = "ok"
+) -> None:
     """Give the loaded audit a `containers` result (SPECS §6.18's owner)."""
     conn.execute(
         "INSERT INTO collector_result (audit_id, collector, status, data)"
@@ -84,7 +86,9 @@ def test_the_new_owner_answers_even_when_packages_publishes_no_list(conn) -> Non
     # `containers[]`, and the inventory moves to its own collector. Reading
     # packages here returns [] — "no containers on this host" — which is the
     # lie the move is built to prevent.
-    assert "containers" not in packages_data(conn), "the fixture must start on the old owner"
+    assert "containers" not in packages_data(conn), (
+        "the fixture must start on the old owner"
+    )
     add_containers_collector(conn)
 
     inventory = containers_of(conn, AUDIT_ID)
@@ -117,7 +121,9 @@ def test_an_unusable_new_owner_is_not_an_empty_inventory(conn) -> None:
         containers_of(conn, AUDIT_ID)
 
 
-def test_a_result_that_is_missing_is_refused_when_the_selection_asks_for_it(conn) -> None:
+def test_a_result_that_is_missing_is_refused_when_the_selection_asks_for_it(
+    conn,
+) -> None:
     # No row, but the envelope's own selection names the collector: it was
     # asked for (or excluded) and published nothing. `audit.requested` and
     # `excluded` are the authority on selection (SPECS §3), and they are the
@@ -144,7 +150,9 @@ def test_an_audit_without_a_packages_result_cannot_claim_no_containers(conn) -> 
 
 def test_an_unusable_packages_result_is_refused(conn) -> None:
     data = packages_data(conn)
-    data["containers"] = [{"id": "deadbeefcafe", "name": "x", "image": "y", "distro": None}]
+    data["containers"] = [
+        {"id": "deadbeefcafe", "name": "x", "image": "y", "distro": None}
+    ]
     set_packages(conn, data, status="error")
 
     with pytest.raises(DistroError, match="reported 'error'"):

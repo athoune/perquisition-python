@@ -281,7 +281,9 @@ def build_sbom(
         components.append(_component(dict(row), distro_id, version_id))
     # Deterministic document: same audit, same bytes, regardless of row order
     # accidents (SPECS.md's determinism rule, inherited).
-    components.sort(key=lambda c: (c.get("purl") or "", c["name"], c.get("version") or ""))
+    components.sort(
+        key=lambda c: (c.get("purl") or "", c["name"], c.get("version") or "")
+    )
 
     # The scope travels inside the document: a file that leaves this tool must
     # say which system it describes, or the next reader re-mixes what has just
@@ -300,7 +302,10 @@ def build_sbom(
         except DistroError as exc:
             infos = []
             metadata_properties.append(
-                {"name": "perquisition:container_inventory", "value": f"unavailable: {exc}"}
+                {
+                    "name": "perquisition:container_inventory",
+                    "value": f"unavailable: {exc}",
+                }
             )
         for info in infos:
             if info["id"] != container:
@@ -370,7 +375,9 @@ def purl_for(record: dict[str, Any], distro_id: str) -> str | None:
     return purl
 
 
-def _component(record: dict[str, Any], distro_id: str, version_id: str) -> dict[str, Any]:
+def _component(
+    record: dict[str, Any], distro_id: str, version_id: str
+) -> dict[str, Any]:
     purl = purl_for(record, distro_id)
     component: dict[str, Any] = {
         "type": "library",
@@ -381,11 +388,15 @@ def _component(record: dict[str, Any], distro_id: str, version_id: str) -> dict[
     if purl is not None:
         component["purl"] = purl
 
-    properties = [{"name": "perquisition:manager", "value": record.get("manager") or ""}]
+    properties = [
+        {"name": "perquisition:manager", "value": record.get("manager") or ""}
+    ]
     if record.get("status"):
         properties.append({"name": "perquisition:status", "value": record["status"]})
     if record.get("container"):
-        properties.append({"name": "perquisition:container", "value": record["container"]})
+        properties.append(
+            {"name": "perquisition:container", "value": record["container"]}
+        )
     if purl is None:
         reason = (
             "no purl scheme for manager " + repr(record.get("manager"))

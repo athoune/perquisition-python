@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -325,9 +325,7 @@ def record_grype_run(
     return run
 
 
-def _match_row(
-    audit_id: str, run: int, position: int, match: Any
-) -> tuple[Any, ...]:
+def _match_row(audit_id: str, run: int, position: int, match: Any) -> tuple[Any, ...]:
     """Flatten one `matches[]` entry of a grype report into a row."""
     if not isinstance(match, dict):
         raise DatabaseError(f"matches[{position}] is not an object")
@@ -470,7 +468,9 @@ def _insert_packages(
     for position, record in enumerate(packages):
         where = f"packages[{position}]"
         if not isinstance(record, dict):
-            raise DatabaseError(f"{where} must be an object, got {type(record).__name__}")
+            raise DatabaseError(
+                f"{where} must be an object, got {type(record).__name__}"
+            )
         # §6.10: manager and name are always present. `version` may be null —
         # dpkg keeps entries it never unpacked and records no version for them,
         # so the probe reports `"version": null` rather than dropping the entry
@@ -520,4 +520,4 @@ def _dump(value: Any) -> str | None:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")

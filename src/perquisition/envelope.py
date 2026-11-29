@@ -48,7 +48,9 @@ class EnvelopeError(ValueError):
 
 def _schema() -> dict[str, Any]:
     """Load the vendored schema. Read once per call: it is 8 KB and frozen."""
-    text = resources.files(__package__).joinpath(SCHEMA_NAME).read_text(encoding="utf-8")
+    text = (
+        resources.files(__package__).joinpath(SCHEMA_NAME).read_text(encoding="utf-8")
+    )
     return json.loads(text)
 
 

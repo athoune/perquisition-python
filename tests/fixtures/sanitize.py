@@ -12,6 +12,7 @@ database is how successive audits are compared. `--id` names it explicitly.
 
 Run from the repository root (see the Fixtures section of the README).
 """
+
 import argparse
 import json
 import sys
@@ -35,7 +36,9 @@ def sanitize(env: dict, audit_id: str = FIXTURE_ID) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="sanitise a perquisition audit on STDIN")
+    parser = argparse.ArgumentParser(
+        description="sanitise a perquisition audit on STDIN"
+    )
     parser.add_argument(
         "--id",
         default=FIXTURE_ID,

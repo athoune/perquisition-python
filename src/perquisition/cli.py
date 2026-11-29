@@ -194,9 +194,10 @@ def _cmd_summary(args: argparse.Namespace) -> int:
 
 def _resolve_audit(conn: sqlite3.Connection, wanted: str | None) -> str:
     if wanted:
-        if conn.execute(
-            "SELECT 1 FROM audit WHERE audit_id = ?", (wanted,)
-        ).fetchone() is None:
+        if (
+            conn.execute("SELECT 1 FROM audit WHERE audit_id = ?", (wanted,)).fetchone()
+            is None
+        ):
             raise DatabaseError(f"audit {wanted} is not loaded in this database")
         return wanted
     ids = [
@@ -350,7 +351,8 @@ def _cmd_grype(args: argparse.Namespace) -> int:
             breakdown = ", ".join(
                 f"{row['severity'] or 'unknown'}={row['n']}"
                 for row in sorted(
-                    severities, key=lambda r: (order.get(r["severity"], 9), r["severity"] or "")
+                    severities,
+                    key=lambda r: (order.get(r["severity"], 9), r["severity"] or ""),
                 )
             )
             total = sum(row["n"] for row in severities)

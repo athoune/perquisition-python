@@ -11,11 +11,10 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
-from pathlib import Path
 
 import pytest
-
 from conftest import AUDIT_ID, FIXTURE
+
 from perquisition import grype as grype_tool
 from perquisition.cli import main
 
@@ -27,14 +26,18 @@ pytestmark = pytest.mark.skipif(
 def test_real_database_is_usable_or_the_test_says_why() -> None:
     status = grype_tool.db_status(grype_tool.locate())
     if not status.get("valid"):
-        pytest.skip(f"grype DB not usable: {status.get('error')} — run `grype db update`")
+        pytest.skip(
+            f"grype DB not usable: {status.get('error')} — run `grype db update`"
+        )
     assert status.get("built")
 
 
 def test_real_scan_finds_the_fixture_openssl(tmp_path, capsys) -> None:
     status = grype_tool.db_status(grype_tool.locate())
     if not status.get("valid"):
-        pytest.skip(f"grype DB not usable: {status.get('error')} — run `grype db update`")
+        pytest.skip(
+            f"grype DB not usable: {status.get('error')} — run `grype db update`"
+        )
 
     db = tmp_path / "audit.sqlite"
     assert main(["load", str(FIXTURE), "--db", str(db)]) == 0
@@ -54,7 +57,9 @@ def test_real_scan_finds_the_fixture_openssl(tmp_path, capsys) -> None:
     conn = sqlite3.connect(db)
     try:
         stored = conn.execute("SELECT COUNT(*) FROM vulnerability").fetchone()[0]
-        grype_version = conn.execute("SELECT grype_version FROM grype_run").fetchone()[0]
+        grype_version = conn.execute("SELECT grype_version FROM grype_run").fetchone()[
+            0
+        ]
         db_built = conn.execute("SELECT db_built FROM grype_run").fetchone()[0]
     finally:
         conn.close()

@@ -122,9 +122,7 @@ def test_duplicate_audit_is_refused_then_forced(
     assert conn.execute("SELECT COUNT(*) FROM package").fetchone()[0] == 4
 
 
-def test_two_audits_live_side_by_side(
-    conn: sqlite3.Connection, envelope: dict
-) -> None:
+def test_two_audits_live_side_by_side(conn: sqlite3.Connection, envelope: dict) -> None:
     load(conn, envelope)
     second = json.loads(json.dumps(envelope))
     second["audit"]["id"] = "00000000-0000-4000-8000-000000000002"
@@ -151,9 +149,7 @@ def test_a_versionless_package_stores_null(conn: sqlite3.Connection) -> None:
     assert row["status"] == "install ok not-installed"
 
 
-def test_an_empty_version_is_refused(
-    conn: sqlite3.Connection, envelope: dict
-) -> None:
+def test_an_empty_version_is_refused(conn: sqlite3.Connection, envelope: dict) -> None:
     # Null is a fact; "" is a value-shaped hole. Same field, two meanings.
     broken = json.loads(json.dumps(envelope))
     broken["results"]["packages"]["data"]["packages"][1]["version"] = ""

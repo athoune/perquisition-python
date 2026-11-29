@@ -122,8 +122,7 @@ def test_the_fixture_says_which_probe_built_it(conn) -> None:
     # for the output of a build that never had this collector: `go run`'s
     # placeholder ("unknown") must not be enough to commit one.
     row = conn.execute(
-        "SELECT probe_name, probe_version, probe_commit FROM audit"
-        " WHERE audit_id = ?",
+        "SELECT probe_name, probe_version, probe_commit FROM audit WHERE audit_id = ?",
         (AUDIT_ID,),
     ).fetchone()
     assert row[0] == "perquisition"
