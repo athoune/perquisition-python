@@ -41,7 +41,6 @@ series. Reading the probe's Go source is never necessary: the schema and
 | probe | library | envelope |
 |---|---|---|
 | v0.3 | 0.4.x | 1.0 |
-| v0.3 | 0.2.x | 1.0 |
 | v0.2 | 0.1.x | 1.0 |
 
 A row is added only after the pair has actually been run together, and the
