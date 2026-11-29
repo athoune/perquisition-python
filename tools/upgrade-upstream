@@ -136,18 +136,31 @@ def insert_row(text: str, row: str) -> str:
     return "".join(lines[:position]) + f"{indent}{row}\n" + "".join(lines[position:])
 
 
+def paths_outside(status: str, managed: set[Path], root: Path) -> list[str]:
+    """Paths `git status --porcelain` reports that this transaction does not own.
+
+    `status` must be the command's RAW output. Porcelain marks every line with
+    two status characters and a space, so a line's leading whitespace *is* the
+    data: the `git()` helper strips the whole output, which eats the first
+    line's marker — ` M x` comes back as `M x`, and slicing `[3:]` from there
+    reports `x` shifted by one character, refusing a file the script owns.
+    """
+    return [
+        line[3:]
+        for line in status.splitlines()
+        if line and root / line[3:] not in managed
+    ]
+
+
 def preflight(branch: str, managed: set[Path]) -> None:
     if git("rev-parse", "--is-inside-work-tree") != "true":
         raise UpgradeError(f"{ROOT} is not a git repository")
 
-    dirty = [
-        p
-        for p in git(
-            "status", "--porcelain=v1", "--untracked-files=normal"
-        ).splitlines()
-        if p
-    ]
-    outside = [p for p in dirty if ROOT / p[3:] not in managed]
+    # Raw on purpose: see paths_outside — `git()` would strip the first line's marker.
+    status = run(
+        "git", "status", "--porcelain=v1", "--untracked-files=normal"
+    ).stdout
+    outside = paths_outside(status, managed, ROOT)
     if outside:
         raise UpgradeError(
             "the working tree holds work this transaction does not own, and a "
