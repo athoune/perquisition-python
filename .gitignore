@@ -11,3 +11,6 @@ dist/
 # Databases are derived artifacts: regenerate with `perquisition-analysis load`.
 *.sqlite
 *.sqlite-journal
+audit.json
+run.log
+session-*.md
