@@ -278,21 +278,43 @@ docker run --rm -v "$PWD/bin/perquisition:/p:ro" debian:bookworm-slim \
     | python3 tests/fixtures/sanitize.py --id 00000000-0000-4000-8000-000000000002 \
     > tests/fixtures/audit-ip.json
 
+# audit-accounts.json: the accounts collector (probe SPECS §6.20) over the
+# committed root. Neither the published fixture nor the released binary has
+# that collector yet, so this one comes from a source build of the probe made
+# with `make bin/perquisition` — which is what puts the build's commit in
+# `probe.commit`, so the fixture says which source produced these facts and a
+# `go run` placeholder cannot be committed by accident.
+probe/perquisition --root tests/fixtures/root --sample 0 --pretty \
+    | python3 tests/fixtures/sanitize.py --id 00000000-0000-4000-8000-000000000003 \
+    > tests/fixtures/audit-accounts.json
+
 tests/fixtures/regenerate-grype.sh   # real grype -> sbom + report fixtures
 ```
 
-The fixture root is a miniature Debian tree (os-release + dpkg status), so the
-envelope carries real `distribution` and `packages` data alongside the offline
-degradations (`offline_mode`, `not_found`, partial `init`). The sanitizer
-strips host identity (hostname, machine_id, boot_id, absolute root path) — an
-audit is confidential, fixture or not. Regenerate and commit the diff after any
-envelope change, and never hand-write an envelope.
+The fixture root is a miniature Debian tree (os-release, dpkg status, and the
+three account files the probe's `accounts` collector reads), so the envelope
+carries real `distribution`, `packages` and `accounts` data alongside the
+offline degradations (`offline_mode`, `not_found`, partial `init`). The
+sanitizer strips host identity (hostname, machine_id, boot_id, absolute root
+path) — an audit is confidential, fixture or not. Regenerate and commit the
+diff after any envelope change, and never hand-write an envelope.
 
 `audit-ip.json` is the second fixture, and it exists for one reason: a suite
 that only ever loads v0.2 audits would call v0.3 support a claim. It carries a
 live `ip` result (`partial`, nine notes) and the sixteen-collector set, and
 `test_ip_collector.py` holds the collector's shape — flat addresses with a
 nullable `dev`, nothing nested under an interface — against it.
+
+`audit-accounts.json` is the third fixture, for the same reason one level
+down: `audit-ip.json` predates the `accounts` collector (probe SPECS §6.20),
+so a suite that only loads the first two would call "this library reads the
+container posture facts" a claim. It is an offline run over the same root, so
+its `results.accounts` is complete — eight users sorted by uid, the `docker`
+group's members, all three sources named with relative paths — while every
+runtime collector degrades exactly as §4 says it must.
+`test_accounts_fixture.py` holds that shape, tri-state lock state included:
+`false` for a hash, `true` for the shadow file's own `!`/`*`, and `null` for
+the account the shadow does not name, with a note that says which one.
 
 `sbom-debian12.json` and `grype-report-debian12.json` are a real grype run
 against that audit (needs grype + `grype db update`): the SBOM is

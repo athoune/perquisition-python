@@ -1,0 +1,636 @@
+{
+  "schema_version": "1.0.0",
+  "probe": {
+    "name": "perquisition",
+    "version": "0.0.0-dev",
+    "commit": "dd60b16",
+    "built_at": "2026-11-29T15:58:27Z",
+    "config_sha256": "370d9981391ad558606e6df24b077c1d6770fd9d9720ff2c021029fe9348873a"
+  },
+  "audit": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "mode": "offline",
+    "started_at": "2026-11-29T15:58:38.076Z",
+    "finished_at": "2026-11-29T15:58:38.080Z",
+    "duration_ms": 3,
+    "hostname": "fixture",
+    "machine_id": null,
+    "boot_id": null,
+    "kernel": "27.2.0",
+    "arch": "arm64",
+    "container": false,
+    "init_system": "unknown",
+    "privileges": {
+      "uid": 503,
+      "euid": 503,
+      "gid": 20,
+      "egid": 20,
+      "groups": [
+        12,
+        20,
+        33,
+        61,
+        79,
+        80,
+        81,
+        98,
+        100,
+        101,
+        204,
+        250,
+        395,
+        399,
+        400,
+        501
+      ],
+      "is_root": false,
+      "cap_eff": null
+    },
+    "sample_window_ms": 0,
+    "peak_rss_bytes": null,
+    "root": "analysis/tests/fixtures/root",
+    "requested": [
+      "accounts",
+      "ansible",
+      "apparmor",
+      "cpu",
+      "distribution",
+      "init",
+      "ip",
+      "kernelmodules",
+      "load",
+      "machine",
+      "network",
+      "openrc",
+      "packages",
+      "processes",
+      "provenance",
+      "selinux",
+      "sudo",
+      "systemd",
+      "vpn"
+    ],
+    "implicit": [],
+    "excluded": []
+  },
+  "results": {
+    "accounts": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "etc/shadow has no entry for 1 of the inventoried accounts: locked is null for them"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "users": [
+          {
+            "name": "root",
+            "uid": 0,
+            "gid": 0,
+            "home": "/root",
+            "shell": "/bin/bash",
+            "locked": false
+          },
+          {
+            "name": "daemon",
+            "uid": 1,
+            "gid": 1,
+            "home": "/usr/sbin",
+            "shell": "/usr/sbin/nologin",
+            "locked": true
+          },
+          {
+            "name": "bin",
+            "uid": 2,
+            "gid": 2,
+            "home": "/bin",
+            "shell": "/usr/sbin/nologin",
+            "locked": true
+          },
+          {
+            "name": "sys",
+            "uid": 3,
+            "gid": 3,
+            "home": "/dev",
+            "shell": "/usr/sbin/nologin",
+            "locked": true
+          },
+          {
+            "name": "www-data",
+            "uid": 33,
+            "gid": 33,
+            "home": "/var/www",
+            "shell": "/usr/sbin/nologin",
+            "locked": true
+          },
+          {
+            "name": "sshd",
+            "uid": 105,
+            "gid": 65534,
+            "home": "/run/sshd",
+            "shell": "/usr/sbin/nologin",
+            "locked": true
+          },
+          {
+            "name": "ci",
+            "uid": 1000,
+            "gid": 1000,
+            "home": "/home/ci",
+            "shell": "/bin/bash",
+            "locked": false
+          },
+          {
+            "name": "nobody",
+            "uid": 65534,
+            "gid": 65534,
+            "home": "/nonexistent",
+            "shell": "/usr/sbin/nologin",
+            "locked": null
+          }
+        ],
+        "groups": [
+          {
+            "name": "root",
+            "gid": 0,
+            "members": []
+          },
+          {
+            "name": "daemon",
+            "gid": 1,
+            "members": []
+          },
+          {
+            "name": "bin",
+            "gid": 2,
+            "members": []
+          },
+          {
+            "name": "sys",
+            "gid": 3,
+            "members": []
+          },
+          {
+            "name": "www-data",
+            "gid": 33,
+            "members": []
+          },
+          {
+            "name": "docker",
+            "gid": 999,
+            "members": [
+              "ci"
+            ]
+          },
+          {
+            "name": "users",
+            "gid": 1000,
+            "members": []
+          },
+          {
+            "name": "nogroup",
+            "gid": 65534,
+            "members": []
+          }
+        ],
+        "sources": [
+          {
+            "source": "file",
+            "path": "etc/group",
+            "outcome": "read"
+          },
+          {
+            "source": "file",
+            "path": "etc/passwd",
+            "outcome": "read"
+          },
+          {
+            "source": "file",
+            "path": "etc/shadow",
+            "outcome": "read"
+          }
+        ]
+      }
+    },
+    "ansible": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "signals": [],
+        "confidence": "none",
+        "scan_budget": {
+          "files_scanned": 4,
+          "files_skipped": 0,
+          "entries_pruned": 0,
+          "dirs_unreadable": 0,
+          "matches": 0,
+          "truncated": false
+        }
+      }
+    },
+    "apparmor": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "notes": [
+        {
+          "message": "offline mode: runtime data unavailable (/sys and /proc were not read, no binary executed)"
+        },
+        {
+          "message": "no /etc/apparmor.d: no profiles are installed on this host"
+        }
+      ],
+      "duration_ms": 0,
+      "data": null
+    },
+    "cpu": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "distribution": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "source": "/etc/os-release",
+        "id": "debian",
+        "id_like": [
+          "debian"
+        ],
+        "name": "Debian GNU/Linux",
+        "version": "12 (bookworm)",
+        "version_id": "12",
+        "version_codename": null,
+        "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+        "variant_id": null,
+        "files": [
+          "/etc/os-release"
+        ]
+      }
+    },
+    "init": {
+      "status": "partial",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: /proc unavailable, detection from filesystem artifacts only"
+      },
+      "duration_ms": 0,
+      "data": {
+        "pid1": null,
+        "pid1_exe": null,
+        "init_system": "unknown",
+        "is_container": false,
+        "signals": [
+          "no init artifact"
+        ]
+      }
+    },
+    "ip": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "kernelmodules": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "load": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "machine": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "network": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "openrc": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "init system reported as unknown: cannot tell whether OpenRC is in use"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "packages": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "packages": [
+          {
+            "manager": "dpkg",
+            "name": "base-files",
+            "version": "12.4+deb12u4",
+            "arch": "amd64",
+            "source": "base-files",
+            "source_version": "12.4+deb12u4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "bash",
+            "version": "5.2.15-2+b7",
+            "arch": "amd64",
+            "source": "bash",
+            "source_version": "5.2.15-2+b7",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "docker-buildx",
+            "version": null,
+            "arch": "arm64",
+            "source": "docker-buildx",
+            "source_version": null,
+            "status": "install ok not-installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "openssl",
+            "version": "3.0.11-1~deb12u2",
+            "arch": "amd64",
+            "source": "openssl",
+            "source_version": "3.0.11-1~deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          }
+        ],
+        "sources": [
+          {
+            "manager": "dpkg",
+            "db": "/var/lib/dpkg/status",
+            "found": true,
+            "count": 4,
+            "tally": 4
+          },
+          {
+            "manager": "apk",
+            "db": "/lib/apk/db/installed",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "pacman",
+            "db": "/var/lib/pacman/local",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "rpm",
+            "db": "/var/lib/rpm/rpmdb.sqlite",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "gentoo",
+            "db": "/var/db/pkg",
+            "found": false,
+            "count": 0,
+            "tally": null
+          }
+        ]
+      }
+    },
+    "processes": {
+      "status": "skipped",
+      "error": {
+        "code": "offline_mode",
+        "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "provenance": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "offline mode: no process tree in an audited image, so the surface is a bounded walk of the out-of-distro roots"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "paths": [],
+        "repos": [],
+        "history": [],
+        "coverage": {
+          "surface": "walk",
+          "processes_scanned": 0,
+          "processes_denied": 0,
+          "kernel_threads": 0,
+          "paths": 0,
+          "owned": 0,
+          "unowned": 0,
+          "managers": null
+        }
+      }
+    },
+    "selinux": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no SELinux on this host: no selinuxfs, no /etc/selinux/config, no selinux kernel parameter"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "sudo": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no sudoers file found (checked /etc/sudoers, /etc/sudoers.d)"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "systemd": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "init system reported as unknown: cannot tell whether systemd is in use"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "vpn": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "technologies": [],
+        "sources": [
+          {
+            "source": "config",
+            "path": "etc/default/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.d",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.secrets",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn/client.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn/server.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/strongswan.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/strongswan.d",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/sysconfig/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/wireguard",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/bin/tailscale",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/local/bin/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/sbin/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "var/lib/tailscale/tailscaled.state",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "proc",
+            "path": "proc/net/dev",
+            "outcome": "not_attempted",
+            "value": null,
+            "detail": "offline mode: runtime data unavailable"
+          },
+          {
+            "source": "sysfs",
+            "path": "sys/module/wireguard",
+            "outcome": "not_attempted",
+            "value": null,
+            "detail": "offline mode: runtime data unavailable"
+          }
+        ]
+      }
+    }
+  }
+}
