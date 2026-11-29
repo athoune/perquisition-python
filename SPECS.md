@@ -53,10 +53,14 @@ Never:
 
   | probe | library | envelope |
   |---|---|---|
+  | v0.3 | 0.2.x | 1.0 |
   | v0.2 | 0.1.x | 1.0 |
 
   The pair is chosen together and released together in the sense that matters:
-  a row exists only after the combination has been tested.
+  a row exists only after the combination has been tested. `tests/test_contract_pin.py`
+  holds the table, the vendored tag and the vendored envelope's minor in
+  agreement, so a refresh that forgets its row fails the suite instead of
+  shipping a claim.
 - **Versions are independent.** The probe and the library are separate
   projects with separate changelogs; pretending they share a number invites
   someone to assume `0.2 == 0.2` means anything.
@@ -350,9 +354,13 @@ keep it shorter than the next change.
 ### 10.2 Who owns the data changelog
 
 The probe repository, next to `SPECS.md` §6, because that is where a `data`
-shape changes and where the obligation can be enforced. `tools/refresh-upstream`
-copies it here so the library's readers see the same text; the copy is
-generated, never edited.
+shape changes and where the obligation can be enforced. It is **not vendored
+here**: `tools/refresh-upstream` copies exactly the two artifacts this library
+validates and tests against — the schema and a fixture — and a third generated
+copy would be one more document to keep in step for a file nothing here
+branches on. A consumer gating a capability on a collector's `data` reads that
+changelog in the probe repository; the library keeps `audit.probe_version` on
+every stored audit, so which release produced a fact is a column, not a guess.
 
 ### 10.3 Python floor and typing
 

@@ -1,0 +1,3085 @@
+{
+  "schema_version": "1.0.0",
+  "probe": {
+    "name": "perquisition",
+    "version": "0.3.0",
+    "commit": "486962e",
+    "built_at": "2026-11-29T00:00:00Z",
+    "config_sha256": "370d9981391ad558606e6df24b077c1d6770fd9d9720ff2c021029fe9348873a"
+  },
+  "audit": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "mode": "live",
+    "started_at": "2026-11-29T10:26:19.708Z",
+    "finished_at": "2026-11-29T10:26:19.728Z",
+    "duration_ms": 20,
+    "hostname": "fixture",
+    "machine_id": null,
+    "boot_id": null,
+    "kernel": "7.0.14-linuxkit",
+    "arch": "arm64",
+    "container": true,
+    "init_system": "unknown",
+    "privileges": {
+      "uid": 0,
+      "euid": 0,
+      "gid": 0,
+      "egid": 0,
+      "groups": [
+        0
+      ],
+      "is_root": true,
+      "cap_eff": "00000000a80425fb",
+      "cap_eff_names": [
+        "CAP_AUDIT_WRITE",
+        "CAP_CHOWN",
+        "CAP_DAC_OVERRIDE",
+        "CAP_FOWNER",
+        "CAP_FSETID",
+        "CAP_KILL",
+        "CAP_MKNOD",
+        "CAP_NET_BIND_SERVICE",
+        "CAP_NET_RAW",
+        "CAP_SETFCAP",
+        "CAP_SETGID",
+        "CAP_SETPCAP",
+        "CAP_SETUID",
+        "CAP_SYS_CHROOT"
+      ]
+    },
+    "sample_window_ms": 0,
+    "peak_rss_bytes": 17096704,
+    "root": null,
+    "requested": [
+      "ansible",
+      "apparmor",
+      "cpu",
+      "distribution",
+      "init",
+      "ip",
+      "kernelmodules",
+      "load",
+      "machine",
+      "network",
+      "openrc",
+      "packages",
+      "selinux",
+      "sudo",
+      "systemd",
+      "vpn"
+    ],
+    "implicit": [],
+    "excluded": []
+  },
+  "results": {
+    "ansible": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 6,
+      "data": {
+        "signals": [],
+        "confidence": "none",
+        "scan_budget": {
+          "files_scanned": 111,
+          "files_skipped": 3,
+          "entries_pruned": 2,
+          "dirs_unreadable": 0,
+          "matches": 0,
+          "truncated": false
+        }
+      }
+    },
+    "apparmor": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "apparmor kernel module is not loaded on this host"
+        },
+        {
+          "message": "profile list unavailable (securityfs not mounted or AppArmor not loaded): lstat /sys/kernel/security/apparmor/profiles: no such file or directory"
+        },
+        {
+          "message": "our own confinement context unavailable: read /proc/1/attr/current: invalid argument"
+        },
+        {
+          "message": "service state not queried: init system unknown, systemctl fallback needs the init facts"
+        },
+        {
+          "message": "no /etc/apparmor.d: no profiles are installed on this host"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "enabled": false,
+        "profiles": null,
+        "current": null,
+        "installed": null,
+        "service": null,
+        "aa_status": null
+      }
+    },
+    "cpu": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 1,
+      "data": {
+        "files": [
+          "/proc/cpuinfo",
+          "/sys/devices/system/cpu",
+          "/sys/devices/system/cpu/online",
+          "/sys/devices/system/cpu/present"
+        ],
+        "cpuinfo": {
+          "layout": "per_core",
+          "logical_cpus": 8,
+          "model_name": null,
+          "vendor": null,
+          "family": null,
+          "model": null,
+          "stepping": null,
+          "microcode": null,
+          "implementer": "0x61",
+          "part": "0x000",
+          "flags": [
+            "aes",
+            "asimd",
+            "asimddp",
+            "asimdfhm",
+            "asimdhp",
+            "asimdrdm",
+            "atomics",
+            "cpuid",
+            "crc32",
+            "dcpodp",
+            "dcpop",
+            "dit",
+            "evtstrm",
+            "fcma",
+            "flagm",
+            "flagm2",
+            "fp",
+            "fphp",
+            "frint",
+            "ilrcpc",
+            "jscvt",
+            "lrcpc",
+            "paca",
+            "pacg",
+            "pmull",
+            "sb",
+            "sha1",
+            "sha2",
+            "sha3",
+            "sha512",
+            "uscat"
+          ],
+          "hints": {
+            "hypervisor": false,
+            "virtualization_flags": null
+          }
+        },
+        "sys": {
+          "online": "0-7",
+          "present": "0-7",
+          "online_count": 8,
+          "present_count": 8,
+          "topology": {
+            "packages": 1,
+            "cores": 8
+          }
+        }
+      }
+    },
+    "distribution": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "source": "/etc/os-release",
+        "id": "debian",
+        "id_like": [],
+        "name": "Debian GNU/Linux",
+        "version": "12 (bookworm)",
+        "version_id": "12",
+        "version_codename": "bookworm",
+        "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+        "variant_id": null,
+        "corroboration": {
+          "/etc/debian_version": "12.15"
+        },
+        "files": [
+          "/etc/os-release",
+          "/etc/debian_version"
+        ]
+      }
+    },
+    "init": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "pid1": "p",
+        "pid1_exe": "/p",
+        "init_system": "unknown",
+        "is_container": true,
+        "signals": [
+          "docker:/.dockerenv",
+          "mount:overlay",
+          "no init artifact"
+        ]
+      }
+    },
+    "ip": {
+      "status": "partial",
+      "error": {
+        "code": "incomplete_data",
+        "message": "class/net/erspan0/iflink: iflink is not an interface number: \"0\""
+      },
+      "notes": [
+        {
+          "message": "class/net/gre0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/gretap0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/ip6_vti0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/ip6gre0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/ip6tnl0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/ip_vti0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/sit0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "class/net/tunl0/iflink: iflink is not an interface number: \"0\""
+        },
+        {
+          "message": "carrier is null on erspan0, gre0, gretap0, ip6_vti0, ip6gre0, ip6tnl0 and 3 more: the attribute is absent there or the kernel refuses it on that device (EINVAL/EOPNOTSUPP)"
+        }
+      ],
+      "duration_ms": 7,
+      "data": {
+        "interfaces": [
+          {
+            "name": "lo",
+            "index": 1,
+            "type": 772,
+            "kind": "loopback",
+            "mac": "00:00:00:00:00:00",
+            "mtu": 65536,
+            "operstate": "unknown",
+            "carrier": true,
+            "flags": [
+              "up",
+              "loopback"
+            ],
+            "flags_raw": "0x9",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "tunl0",
+            "index": 2,
+            "type": 768,
+            "kind": "tunnel",
+            "mac": "00:00:00:00",
+            "mtu": 1480,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "gre0",
+            "index": 3,
+            "type": 778,
+            "kind": "tunnel",
+            "mac": "00:00:00:00",
+            "mtu": 1476,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "gretap0",
+            "index": 4,
+            "type": 1,
+            "kind": "ether",
+            "mac": "00:00:00:00:00:00",
+            "mtu": 1462,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "broadcast",
+              "multicast"
+            ],
+            "flags_raw": "0x1002",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "erspan0",
+            "index": 5,
+            "type": 1,
+            "kind": "ether",
+            "mac": "00:00:00:00:00:00",
+            "mtu": 1450,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "broadcast",
+              "multicast"
+            ],
+            "flags_raw": "0x1002",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "ip_vti0",
+            "index": 6,
+            "type": 768,
+            "kind": "tunnel",
+            "mac": "00:00:00:00",
+            "mtu": 1480,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "ip6_vti0",
+            "index": 7,
+            "type": 769,
+            "kind": "tunnel",
+            "mac": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "mtu": 1428,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "sit0",
+            "index": 8,
+            "type": 776,
+            "kind": "tunnel",
+            "mac": "00:00:00:00",
+            "mtu": 1480,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "ip6tnl0",
+            "index": 9,
+            "type": 769,
+            "kind": "tunnel",
+            "mac": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "mtu": 1452,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "ip6gre0",
+            "index": 10,
+            "type": 823,
+            "kind": "unknown",
+            "mac": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "mtu": 1448,
+            "operstate": "down",
+            "carrier": null,
+            "flags": [
+              "noarp"
+            ],
+            "flags_raw": "0x80",
+            "master": null,
+            "peer_index": null,
+            "physical": false
+          },
+          {
+            "name": "eth0",
+            "index": 11,
+            "type": 1,
+            "kind": "ether",
+            "mac": "f6:14:93:f0:c3:d7",
+            "mtu": 65535,
+            "operstate": "up",
+            "carrier": true,
+            "flags": [
+              "up",
+              "broadcast",
+              "multicast"
+            ],
+            "flags_raw": "0x1003",
+            "master": null,
+            "peer_index": 23,
+            "physical": false
+          }
+        ],
+        "addresses": [
+          {
+            "dev": "eth0",
+            "family": "inet",
+            "address": "172.17.0.2",
+            "prefixlen": 16,
+            "class": "private",
+            "scope": null,
+            "flags": null,
+            "flags_raw": null,
+            "source": "netlink"
+          },
+          {
+            "dev": "lo",
+            "family": "inet",
+            "address": "127.0.0.1",
+            "prefixlen": 8,
+            "class": "loopback",
+            "scope": null,
+            "flags": null,
+            "flags_raw": null,
+            "source": "netlink"
+          },
+          {
+            "dev": "lo",
+            "family": "inet6",
+            "address": "::1",
+            "prefixlen": 128,
+            "class": "loopback",
+            "scope": "host",
+            "flags": [
+              "permanent"
+            ],
+            "flags_raw": "0x80",
+            "source": "proc"
+          }
+        ],
+        "routes": [
+          {
+            "family": "inet",
+            "table": "main",
+            "destination": "172.17.0.0",
+            "prefixlen": 16,
+            "gateway": null,
+            "dev": "eth0",
+            "metric": 0,
+            "flags": [
+              "up"
+            ],
+            "flags_raw": "0x0001",
+            "type": null,
+            "source": "proc"
+          },
+          {
+            "family": "inet",
+            "table": "main",
+            "destination": "0.0.0.0",
+            "prefixlen": 0,
+            "gateway": "172.17.0.1",
+            "dev": "eth0",
+            "metric": 0,
+            "flags": [
+              "up",
+              "gateway"
+            ],
+            "flags_raw": "0x0003",
+            "type": null,
+            "source": "proc"
+          },
+          {
+            "family": "inet6",
+            "table": "main",
+            "destination": "::1",
+            "prefixlen": 128,
+            "gateway": null,
+            "dev": "lo",
+            "metric": 0,
+            "flags": [
+              "up",
+              "nonexthop",
+              "local"
+            ],
+            "flags_raw": "0x80200001",
+            "type": null,
+            "source": "proc"
+          },
+          {
+            "family": "inet6",
+            "table": "main",
+            "destination": "::",
+            "prefixlen": 0,
+            "gateway": null,
+            "dev": "lo",
+            "metric": 4294967295,
+            "flags": [
+              "reject",
+              "nonexthop"
+            ],
+            "flags_raw": "0x00200200",
+            "type": null,
+            "source": "proc"
+          },
+          {
+            "family": "inet6",
+            "table": "main",
+            "destination": "::",
+            "prefixlen": 0,
+            "gateway": null,
+            "dev": "lo",
+            "metric": 4294967295,
+            "flags": [
+              "reject",
+              "nonexthop"
+            ],
+            "flags_raw": "0x00200200",
+            "type": null,
+            "source": "proc"
+          }
+        ],
+        "tables_visible": [
+          "main"
+        ],
+        "sources": [
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ifconfig -a",
+            "detail": "/sys/class/net answered the interface attributes"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip -j addr",
+            "detail": "AF_NETLINK answered the IPv4 attribution"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip -j link",
+            "detail": "the interface set already has an answer: no helper is needed"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip -j route show table all",
+            "detail": "the /proc routing tables answered both families"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip -o addr",
+            "detail": "AF_NETLINK answered the IPv4 attribution"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip -o link",
+            "detail": "the interface set already has an answer: no helper is needed"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip addr",
+            "detail": "AF_NETLINK answered the IPv4 attribution"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip link",
+            "detail": "the interface set already has an answer: no helper is needed"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "ip route show table all",
+            "detail": "the /proc routing tables answered both families"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "not_attempted",
+            "value": "route -n",
+            "detail": "the /proc routing tables answered both families"
+          },
+          {
+            "source": "netlink",
+            "path": null,
+            "outcome": "read",
+            "value": "RTM_GETADDR",
+            "detail": "3 address(es)"
+          },
+          {
+            "source": "netlink",
+            "path": null,
+            "outcome": "read",
+            "value": "RTM_GETLINK",
+            "detail": "11 interface(s)"
+          },
+          {
+            "source": "proc",
+            "path": "net/fib_trie",
+            "outcome": "not_attempted",
+            "value": null,
+            "detail": "the netlink tier answered the IPv4 attribution: fib_trie would publish the same addresses without an interface"
+          },
+          {
+            "source": "proc",
+            "path": "net/if_inet6",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "proc",
+            "path": "net/ipv6_route",
+            "outcome": "read",
+            "value": "3",
+            "detail": null
+          },
+          {
+            "source": "proc",
+            "path": "net/route",
+            "outcome": "read",
+            "value": "2",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net",
+            "outcome": "read",
+            "value": "12",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/bonding_masters",
+            "outcome": "not_attempted",
+            "value": null,
+            "detail": "not an interface directory: /sys/class/net also holds driver control files"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/addr_len",
+            "outcome": "read",
+            "value": "6",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/flags",
+            "outcome": "read",
+            "value": "0x1002",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/mtu",
+            "outcome": "read",
+            "value": "1450",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/type",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/addr_len",
+            "outcome": "read",
+            "value": "6",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/address",
+            "outcome": "read",
+            "value": "f6:14:93:f0:c3:d7",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/carrier",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/flags",
+            "outcome": "read",
+            "value": "0x1003",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/iflink",
+            "outcome": "read",
+            "value": "23",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/mtu",
+            "outcome": "read",
+            "value": "65535",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/operstate",
+            "outcome": "read",
+            "value": "up",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/type",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/addr_len",
+            "outcome": "read",
+            "value": "4",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/address",
+            "outcome": "read",
+            "value": "00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/mtu",
+            "outcome": "read",
+            "value": "1476",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/type",
+            "outcome": "read",
+            "value": "778",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/addr_len",
+            "outcome": "read",
+            "value": "6",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/flags",
+            "outcome": "read",
+            "value": "0x1002",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/mtu",
+            "outcome": "read",
+            "value": "1462",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/type",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/addr_len",
+            "outcome": "read",
+            "value": "16",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/mtu",
+            "outcome": "read",
+            "value": "1428",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/type",
+            "outcome": "read",
+            "value": "769",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/addr_len",
+            "outcome": "read",
+            "value": "16",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/mtu",
+            "outcome": "read",
+            "value": "1448",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/type",
+            "outcome": "read",
+            "value": "823",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/addr_len",
+            "outcome": "read",
+            "value": "16",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/mtu",
+            "outcome": "read",
+            "value": "1452",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/type",
+            "outcome": "read",
+            "value": "769",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/addr_len",
+            "outcome": "read",
+            "value": "4",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/address",
+            "outcome": "read",
+            "value": "00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/mtu",
+            "outcome": "read",
+            "value": "1480",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/type",
+            "outcome": "read",
+            "value": "768",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/addr_len",
+            "outcome": "read",
+            "value": "6",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/address",
+            "outcome": "read",
+            "value": "00:00:00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/carrier",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/flags",
+            "outcome": "read",
+            "value": "0x9",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/iflink",
+            "outcome": "read",
+            "value": "1",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/mtu",
+            "outcome": "read",
+            "value": "65536",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/operstate",
+            "outcome": "read",
+            "value": "unknown",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/type",
+            "outcome": "read",
+            "value": "772",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/addr_len",
+            "outcome": "read",
+            "value": "4",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/address",
+            "outcome": "read",
+            "value": "00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/mtu",
+            "outcome": "read",
+            "value": "1480",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/type",
+            "outcome": "read",
+            "value": "776",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/addr_len",
+            "outcome": "read",
+            "value": "4",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/address",
+            "outcome": "read",
+            "value": "00:00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/carrier",
+            "outcome": "failed",
+            "value": null,
+            "detail": "invalid argument"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/device",
+            "outcome": "absent",
+            "value": null,
+            "detail": "no parent device"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/flags",
+            "outcome": "read",
+            "value": "0x80",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/iflink",
+            "outcome": "unparsable",
+            "value": null,
+            "detail": "iflink is not an interface number: \"0\""
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/master",
+            "outcome": "absent",
+            "value": null,
+            "detail": "not enslaved"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/mtu",
+            "outcome": "read",
+            "value": "1480",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/operstate",
+            "outcome": "read",
+            "value": "down",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/type",
+            "outcome": "read",
+            "value": "768",
+            "detail": null
+          }
+        ]
+      }
+    },
+    "kernelmodules": {
+      "status": "error",
+      "error": {
+        "code": "parse_error",
+        "message": "/proc/modules could not be understood: none of its 5 lines parsed"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "load": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "sampling disabled (--sample 0): only since-boot percentages are reported"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "uptime_seconds": 13.77,
+        "loadavg": {
+          "1m": 0,
+          "5m": 0,
+          "15m": 0
+        },
+        "pressure": {
+          "cpu": {
+            "some": {
+              "avg10": 2.9,
+              "avg60": 0.7,
+              "avg300": 0.15,
+              "total_us": 707005
+            },
+            "full": {
+              "avg10": 0,
+              "avg60": 0,
+              "avg300": 0,
+              "total_us": 0
+            }
+          },
+          "io": {
+            "some": {
+              "avg10": 1.65,
+              "avg60": 0.49,
+              "avg300": 0.11,
+              "total_us": 574057
+            },
+            "full": {
+              "avg10": 1.16,
+              "avg60": 0.37,
+              "avg300": 0.08,
+              "total_us": 449110
+            }
+          },
+          "memory": {
+            "some": {
+              "avg10": 0,
+              "avg60": 0,
+              "avg300": 0,
+              "total_us": 51
+            },
+            "full": {
+              "avg10": 0,
+              "avg60": 0,
+              "avg300": 0,
+              "total_us": 20
+            }
+          }
+        },
+        "stat": {
+          "cpus": 8,
+          "window": null,
+          "since_boot": {
+            "user": 11.603816447069514,
+            "nice": 0,
+            "system": 5.206724216265334,
+            "idle": 78.1462971376647,
+            "iowait": 2.944116310767833,
+            "irq": 0,
+            "softirq": 2.0990458882326215,
+            "steal": 0,
+            "guest": 0,
+            "guest_nice": 0,
+            "busy": 18.909586551567465
+          }
+        }
+      }
+    },
+    "machine": {
+      "status": "partial",
+      "error": {
+        "code": "incomplete_data",
+        "message": "class/net/bonding_masters/address could not be read (failed): the NIC OUI check is incomplete"
+      },
+      "duration_ms": 1,
+      "data": {
+        "type": "vm",
+        "hypervisor": "unknown",
+        "platform": null,
+        "confidence": "medium",
+        "sources": [
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/bios_vendor",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/board_vendor",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/chassis_vendor",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/product_name",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/product_serial",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/product_uuid",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/product_version",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "dmi",
+            "path": "class/dmi/id/sys_vendor",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "exec",
+            "path": null,
+            "outcome": "absent",
+            "value": null,
+            "detail": "systemd-detect-virt is not installed, or not on the exec PATH"
+          },
+          {
+            "source": "proc",
+            "path": "cpuinfo",
+            "outcome": "read",
+            "value": "no hypervisor flag",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "block",
+            "outcome": "read",
+            "value": "vda,vdb",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "bus/virtio/devices",
+            "outcome": "read",
+            "value": "14",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net",
+            "outcome": "read",
+            "value": "12",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/bonding_masters/address",
+            "outcome": "failed",
+            "value": null,
+            "detail": "not a directory"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/erspan0/address",
+            "outcome": "read",
+            "value": "00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/eth0/address",
+            "outcome": "read",
+            "value": "f6:14:93",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gre0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/gretap0/address",
+            "outcome": "read",
+            "value": "00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6_vti0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6gre0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip6tnl0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/ip_vti0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/lo/address",
+            "outcome": "read",
+            "value": "00:00:00",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/sit0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "class/net/tunl0/address",
+            "outcome": "read",
+            "value": null,
+            "detail": "not a 48-bit Ethernet address: no OUI to check for a virtual prefix"
+          },
+          {
+            "source": "sysfs",
+            "path": "firmware/qemu_fw_cfg",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          },
+          {
+            "source": "sysfs",
+            "path": "hypervisor/type",
+            "outcome": "absent",
+            "value": null,
+            "detail": "does not exist"
+          }
+        ],
+        "dmi": {
+          "sys_vendor": null,
+          "product_name": null,
+          "product_version": null,
+          "board_vendor": null,
+          "bios_vendor": null,
+          "chassis_vendor": null,
+          "product_serial": null,
+          "product_uuid": null
+        }
+      }
+    },
+    "network": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 1,
+      "data": {
+        "sockets": []
+      }
+    },
+    "openrc": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "init system reported as unknown: cannot tell whether OpenRC is in use"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "packages": {
+      "status": "ok",
+      "error": null,
+      "duration_ms": 0,
+      "data": {
+        "packages": [
+          {
+            "manager": "dpkg",
+            "name": "adduser",
+            "version": "3.134",
+            "arch": "all",
+            "source": "adduser",
+            "source_version": "3.134",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "apt",
+            "version": "2.6.2",
+            "arch": "arm64",
+            "source": "apt",
+            "source_version": "2.6.2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "base-files",
+            "version": "12.4+deb12u15",
+            "arch": "arm64",
+            "source": "base-files",
+            "source_version": "12.4+deb12u15",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "base-passwd",
+            "version": "3.6.1",
+            "arch": "arm64",
+            "source": "base-passwd",
+            "source_version": "3.6.1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "bash",
+            "version": "5.2.15-2+b13",
+            "arch": "arm64",
+            "source": "bash",
+            "source_version": "5.2.15-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "bsdutils",
+            "version": "1:2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "coreutils",
+            "version": "9.1-1",
+            "arch": "arm64",
+            "source": "coreutils",
+            "source_version": "9.1-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "dash",
+            "version": "0.5.12-2",
+            "arch": "arm64",
+            "source": "dash",
+            "source_version": "0.5.12-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "debconf",
+            "version": "1.5.82",
+            "arch": "all",
+            "source": "debconf",
+            "source_version": "1.5.82",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "debian-archive-keyring",
+            "version": "2023.3+deb12u2",
+            "arch": "all",
+            "source": "debian-archive-keyring",
+            "source_version": "2023.3+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "debianutils",
+            "version": "5.7-0.5~deb12u1",
+            "arch": "arm64",
+            "source": "debianutils",
+            "source_version": "5.7-0.5~deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "diffutils",
+            "version": "1:3.8-4",
+            "arch": "arm64",
+            "source": "diffutils",
+            "source_version": "1:3.8-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "dpkg",
+            "version": "1.21.23",
+            "arch": "arm64",
+            "source": "dpkg",
+            "source_version": "1.21.23",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "e2fsprogs",
+            "version": "1.47.0-2+b2",
+            "arch": "arm64",
+            "source": "e2fsprogs",
+            "source_version": "1.47.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "findutils",
+            "version": "4.9.0-4",
+            "arch": "arm64",
+            "source": "findutils",
+            "source_version": "4.9.0-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "gcc-12-base",
+            "version": "12.2.0-14+deb12u1",
+            "arch": "arm64",
+            "source": "gcc-12",
+            "source_version": "12.2.0-14+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "gpgv",
+            "version": "2.2.40-1.1+deb12u2",
+            "arch": "arm64",
+            "source": "gnupg2",
+            "source_version": "2.2.40-1.1+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "grep",
+            "version": "3.8-5",
+            "arch": "arm64",
+            "source": "grep",
+            "source_version": "3.8-5",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "gzip",
+            "version": "1.12-1",
+            "arch": "arm64",
+            "source": "gzip",
+            "source_version": "1.12-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "hostname",
+            "version": "3.23+nmu1",
+            "arch": "arm64",
+            "source": "hostname",
+            "source_version": "3.23+nmu1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "init-system-helpers",
+            "version": "1.65.2+deb12u1",
+            "arch": "all",
+            "source": "init-system-helpers",
+            "source_version": "1.65.2+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libacl1",
+            "version": "2.3.1-3",
+            "arch": "arm64",
+            "source": "acl",
+            "source_version": "2.3.1-3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libapt-pkg6.0",
+            "version": "2.6.2",
+            "arch": "arm64",
+            "source": "apt",
+            "source_version": "2.6.2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libattr1",
+            "version": "1:2.5.1-4",
+            "arch": "arm64",
+            "source": "attr",
+            "source_version": "1:2.5.1-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libaudit-common",
+            "version": "1:3.0.9-1",
+            "arch": "all",
+            "source": "audit",
+            "source_version": "1:3.0.9-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libaudit1",
+            "version": "1:3.0.9-1",
+            "arch": "arm64",
+            "source": "audit",
+            "source_version": "1:3.0.9-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libblkid1",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libbz2-1.0",
+            "version": "1.0.8-5+b1",
+            "arch": "arm64",
+            "source": "bzip2",
+            "source_version": "1.0.8-5",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libc-bin",
+            "version": "2.36-9+deb12u14",
+            "arch": "arm64",
+            "source": "glibc",
+            "source_version": "2.36-9+deb12u14",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libc6",
+            "version": "2.36-9+deb12u14",
+            "arch": "arm64",
+            "source": "glibc",
+            "source_version": "2.36-9+deb12u14",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libcap-ng0",
+            "version": "0.8.3-1+b3",
+            "arch": "arm64",
+            "source": "libcap-ng",
+            "source_version": "0.8.3-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libcap2",
+            "version": "1:2.66-4+deb12u3+b1",
+            "arch": "arm64",
+            "source": "libcap2",
+            "source_version": "1:2.66-4+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libcom-err2",
+            "version": "1.47.0-2+b2",
+            "arch": "arm64",
+            "source": "e2fsprogs",
+            "source_version": "1.47.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libcrypt1",
+            "version": "1:4.4.33-2",
+            "arch": "arm64",
+            "source": "libxcrypt",
+            "source_version": "1:4.4.33-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libdb5.3",
+            "version": "5.3.28+dfsg2-1",
+            "arch": "arm64",
+            "source": "db5.3",
+            "source_version": "5.3.28+dfsg2-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libdebconfclient0",
+            "version": "0.270",
+            "arch": "arm64",
+            "source": "cdebconf",
+            "source_version": "0.270",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libext2fs2",
+            "version": "1.47.0-2+b2",
+            "arch": "arm64",
+            "source": "e2fsprogs",
+            "source_version": "1.47.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libffi8",
+            "version": "3.4.4-1",
+            "arch": "arm64",
+            "source": "libffi",
+            "source_version": "3.4.4-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libgcc-s1",
+            "version": "12.2.0-14+deb12u1",
+            "arch": "arm64",
+            "source": "gcc-12",
+            "source_version": "12.2.0-14+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libgcrypt20",
+            "version": "1.10.1-3+deb12u1",
+            "arch": "arm64",
+            "source": "libgcrypt20",
+            "source_version": "1.10.1-3+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libgmp10",
+            "version": "2:6.2.1+dfsg1-1.1",
+            "arch": "arm64",
+            "source": "gmp",
+            "source_version": "2:6.2.1+dfsg1-1.1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libgnutls30",
+            "version": "3.7.9-2+deb12u7",
+            "arch": "arm64",
+            "source": "gnutls28",
+            "source_version": "3.7.9-2+deb12u7",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libgpg-error0",
+            "version": "1.46-1",
+            "arch": "arm64",
+            "source": "libgpg-error",
+            "source_version": "1.46-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libhogweed6",
+            "version": "3.8.1-2",
+            "arch": "arm64",
+            "source": "nettle",
+            "source_version": "3.8.1-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libidn2-0",
+            "version": "2.3.3-1+b1",
+            "arch": "arm64",
+            "source": "libidn2",
+            "source_version": "2.3.3-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "liblz4-1",
+            "version": "1.9.4-1",
+            "arch": "arm64",
+            "source": "lz4",
+            "source_version": "1.9.4-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "liblzma5",
+            "version": "5.4.1-1+deb12u2",
+            "arch": "arm64",
+            "source": "xz-utils",
+            "source_version": "5.4.1-1+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libmd0",
+            "version": "1.0.4-2",
+            "arch": "arm64",
+            "source": "libmd",
+            "source_version": "1.0.4-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libmount1",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libnettle8",
+            "version": "3.8.1-2",
+            "arch": "arm64",
+            "source": "nettle",
+            "source_version": "3.8.1-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libp11-kit0",
+            "version": "0.24.1-2",
+            "arch": "arm64",
+            "source": "p11-kit",
+            "source_version": "0.24.1-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libpam-modules",
+            "version": "1.5.2-6+deb12u2",
+            "arch": "arm64",
+            "source": "pam",
+            "source_version": "1.5.2-6+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libpam-modules-bin",
+            "version": "1.5.2-6+deb12u2",
+            "arch": "arm64",
+            "source": "pam",
+            "source_version": "1.5.2-6+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libpam-runtime",
+            "version": "1.5.2-6+deb12u2",
+            "arch": "all",
+            "source": "pam",
+            "source_version": "1.5.2-6+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libpam0g",
+            "version": "1.5.2-6+deb12u2",
+            "arch": "arm64",
+            "source": "pam",
+            "source_version": "1.5.2-6+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libpcre2-8-0",
+            "version": "10.42-1+deb12u2",
+            "arch": "arm64",
+            "source": "pcre2",
+            "source_version": "10.42-1+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libseccomp2",
+            "version": "2.5.4-1+deb12u1",
+            "arch": "arm64",
+            "source": "libseccomp",
+            "source_version": "2.5.4-1+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libselinux1",
+            "version": "3.4-1+b6",
+            "arch": "arm64",
+            "source": "libselinux",
+            "source_version": "3.4-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libsemanage-common",
+            "version": "3.4-1",
+            "arch": "all",
+            "source": "libsemanage",
+            "source_version": "3.4-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libsemanage2",
+            "version": "3.4-1+b5",
+            "arch": "arm64",
+            "source": "libsemanage",
+            "source_version": "3.4-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libsepol2",
+            "version": "3.4-2.1",
+            "arch": "arm64",
+            "source": "libsepol",
+            "source_version": "3.4-2.1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libsmartcols1",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libss2",
+            "version": "1.47.0-2+b2",
+            "arch": "arm64",
+            "source": "e2fsprogs",
+            "source_version": "1.47.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libstdc++6",
+            "version": "12.2.0-14+deb12u1",
+            "arch": "arm64",
+            "source": "gcc-12",
+            "source_version": "12.2.0-14+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libsystemd0",
+            "version": "252.39-1~deb12u2",
+            "arch": "arm64",
+            "source": "systemd",
+            "source_version": "252.39-1~deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libtasn1-6",
+            "version": "4.19.0-2+deb12u1",
+            "arch": "arm64",
+            "source": "libtasn1-6",
+            "source_version": "4.19.0-2+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libtinfo6",
+            "version": "6.4-4",
+            "arch": "arm64",
+            "source": "ncurses",
+            "source_version": "6.4-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libudev1",
+            "version": "252.39-1~deb12u2",
+            "arch": "arm64",
+            "source": "systemd",
+            "source_version": "252.39-1~deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libunistring2",
+            "version": "1.0-2",
+            "arch": "arm64",
+            "source": "libunistring",
+            "source_version": "1.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libuuid1",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libxxhash0",
+            "version": "0.8.1-1",
+            "arch": "arm64",
+            "source": "xxhash",
+            "source_version": "0.8.1-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "libzstd1",
+            "version": "1.5.4+dfsg2-5",
+            "arch": "arm64",
+            "source": "libzstd",
+            "source_version": "1.5.4+dfsg2-5",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "login",
+            "version": "1:4.13+dfsg1-1+deb12u2",
+            "arch": "arm64",
+            "source": "shadow",
+            "source_version": "1:4.13+dfsg1-1+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "logsave",
+            "version": "1.47.0-2+b2",
+            "arch": "arm64",
+            "source": "e2fsprogs",
+            "source_version": "1.47.0-2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "mawk",
+            "version": "1.3.4.20200120-3.1",
+            "arch": "arm64",
+            "source": "mawk",
+            "source_version": "1.3.4.20200120-3.1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "mount",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "ncurses-base",
+            "version": "6.4-4",
+            "arch": "all",
+            "source": "ncurses",
+            "source_version": "6.4-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "ncurses-bin",
+            "version": "6.4-4",
+            "arch": "arm64",
+            "source": "ncurses",
+            "source_version": "6.4-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "passwd",
+            "version": "1:4.13+dfsg1-1+deb12u2",
+            "arch": "arm64",
+            "source": "shadow",
+            "source_version": "1:4.13+dfsg1-1+deb12u2",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "perl-base",
+            "version": "5.36.0-7+deb12u4",
+            "arch": "arm64",
+            "source": "perl",
+            "source_version": "5.36.0-7+deb12u4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "sed",
+            "version": "4.9-1+deb12u1",
+            "arch": "arm64",
+            "source": "sed",
+            "source_version": "4.9-1+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "sysvinit-utils",
+            "version": "3.06-4",
+            "arch": "arm64",
+            "source": "sysvinit",
+            "source_version": "3.06-4",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "tar",
+            "version": "1.34+dfsg-1.2+deb12u1",
+            "arch": "arm64",
+            "source": "tar",
+            "source_version": "1.34+dfsg-1.2+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "tzdata",
+            "version": "2026f-0+deb12u1",
+            "arch": "all",
+            "source": "tzdata",
+            "source_version": "2026f-0+deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "usr-is-merged",
+            "version": "37~deb12u1",
+            "arch": "all",
+            "source": "usrmerge",
+            "source_version": "37~deb12u1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "util-linux",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "util-linux-extra",
+            "version": "2.38.1-5+deb12u3",
+            "arch": "arm64",
+            "source": "util-linux",
+            "source_version": "2.38.1-5+deb12u3",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          },
+          {
+            "manager": "dpkg",
+            "name": "zlib1g",
+            "version": "1:1.2.13.dfsg-1",
+            "arch": "arm64",
+            "source": "zlib",
+            "source_version": "1:1.2.13.dfsg-1",
+            "status": "install ok installed",
+            "epoch": null,
+            "release": null,
+            "db": "/var/lib/dpkg/status"
+          }
+        ],
+        "sources": [
+          {
+            "manager": "dpkg",
+            "db": "/var/lib/dpkg/status",
+            "found": true,
+            "count": 88,
+            "tally": 88
+          },
+          {
+            "manager": "apk",
+            "db": "/lib/apk/db/installed",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "pacman",
+            "db": "/var/lib/pacman/local",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "rpm",
+            "db": "/var/lib/rpm/rpmdb.sqlite",
+            "found": false,
+            "count": 0,
+            "tally": null
+          },
+          {
+            "manager": "gentoo",
+            "db": "/var/db/pkg",
+            "found": false,
+            "count": 0,
+            "tally": null
+          }
+        ]
+      }
+    },
+    "selinux": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no SELinux on this host: no selinuxfs, no /etc/selinux/config, no selinux kernel parameter"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "sudo": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no sudoers file found (checked /etc/sudoers, /etc/sudoers.d)"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "systemd": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "init system reported as unknown: cannot tell whether systemd is in use"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "vpn": {
+      "status": "ok",
+      "error": null,
+      "notes": [
+        {
+          "message": "IPsec SAs require `ip xfrm state` (exec) — deferred (§12); xfrm counters show activity, not which tunnel"
+        }
+      ],
+      "duration_ms": 0,
+      "data": {
+        "technologies": [
+          {
+            "product": "wireguard",
+            "implementation": null,
+            "installed": true,
+            "configured": false,
+            "instances": []
+          }
+        ],
+        "sources": [
+          {
+            "source": "config",
+            "path": "etc/default/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.d",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/ipsec.secrets",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn/client.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/openvpn/server.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/strongswan.conf",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/strongswan.d",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/sysconfig/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "etc/wireguard",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/bin/tailscale",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/local/bin/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "usr/sbin/tailscaled",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "config",
+            "path": "var/lib/tailscale/tailscaled.state",
+            "outcome": "absent",
+            "value": null,
+            "detail": null
+          },
+          {
+            "source": "proc",
+            "path": "proc/net/dev",
+            "outcome": "read",
+            "value": "11 interfaces",
+            "detail": null
+          },
+          {
+            "source": "proc",
+            "path": "proc/net/xfrm_stat",
+            "outcome": "read",
+            "value": "zero",
+            "detail": null
+          },
+          {
+            "source": "sysfs",
+            "path": "sys/module/wireguard",
+            "outcome": "read",
+            "value": "present",
+            "detail": null
+          }
+        ]
+      }
+    }
+  }
+}

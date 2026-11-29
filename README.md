@@ -21,7 +21,7 @@ schema being executed** — there is no second hand-written description of the
 envelope to drift from it.
 
 ```sh
-tools/refresh-upstream v0.2     # the only supported way to change the copies
+tools/refresh-upstream v0.3     # the only supported way to change the copies
 ```
 
 While the probe repository is private, that command needs a token with `repo`
@@ -32,13 +32,15 @@ indistinguishable from "the tag does not carry the schema yet".
 
 The tag that was vendored is recorded in `tests/fixtures/UPSTREAM`, and a test
 fails when the schema and the fixture disagree on the envelope major — the
-half-refresh alarm. Reading the probe's Go source is never necessary: the schema
-and `SPECS.md` §6 (per-collector `data` shapes) are the whole contract.
+half-refresh alarm — or when that tag and the table below name different probe
+series. Reading the probe's Go source is never necessary: the schema and
+`SPECS.md` §6 (per-collector `data` shapes) are the whole contract.
 
 ## What this release was tested against
 
 | probe | library | envelope |
 |---|---|---|
+| v0.3 | 0.2.x | 1.0 |
 | v0.2 | 0.1.x | 1.0 |
 
 A row is added only after the pair has actually been run together, and the
@@ -46,6 +48,16 @@ vendoring it describes is recorded in `tests/fixtures/UPSTREAM` — a table row
 with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
+
+v0.3 is the case the table exists for: it added the `ip` collector (§6.16) and
+changed nothing in the envelope, so this library answers it with no new code. A
+probe minor can only reach this side through `data`, and only `packages` is ever
+projected out of JSON — a new collector is a query, not a migration.
+
+The pair was run as the release was prepared: probe 0.3.0 auditing a live
+container, its `ip` result (16 collectors, `ip` `partial`) loaded here into
+SQLite with its nine notes, and read back with `json_extract`. The `v0.2` row
+keeps its own tag for anyone still auditing with 0.2.x.
 
 Tags are never moved: a moved tag silently changes what a past report was
 tested against, which is the one thing provenance cannot survive.
@@ -117,6 +129,12 @@ SELECT DISTINCT name, version FROM package WHERE manager = 'dpkg' ORDER BY name;
 -- Collector failures worth a look, by the probe's own reason codes
 SELECT error_code, COUNT(*) FROM collector_result
 WHERE status IN ('partial', 'error') GROUP BY error_code ORDER BY 2 DESC;
+
+-- v0.3's ip collector, untouched: flat addresses with a nullable dev
+SELECT json_extract(a.value, '$.dev')     AS dev,
+       json_extract(a.value, '$.address') AS address
+FROM collector_result c, json_each(c.data, '$.addresses') a
+WHERE c.collector = 'ip';
 ```
 
 ## Grype
@@ -185,12 +203,20 @@ schema moves:
 
 ```sh
 # the normal path: the fixture published with a probe release
-tools/refresh-upstream v0.2
+tools/refresh-upstream v0.3
 
 # a local fixture, for a case the published one does not cover.
 # Needs the released `perquisition` binary on PATH, not its source tree.
 perquisition --root tests/fixtures/root --sample 0 --pretty \
     | python3 tests/fixtures/sanitize.py > tests/fixtures/audit-offline.json
+
+# audit-ip.json: a live container, because the published fixture predates
+# v0.3's ip collector. One audit id per fixture (--id); the sanitizer keeps
+# whatever else is real.
+docker run --rm -v "$PWD/bin/perquisition:/p:ro" debian:bookworm-slim \
+    /p --pretty --sample 0 \
+    | python3 tests/fixtures/sanitize.py --id 00000000-0000-4000-8000-000000000002 \
+    > tests/fixtures/audit-ip.json
 
 tests/fixtures/regenerate-grype.sh   # real grype -> sbom + report fixtures
 ```
@@ -201,6 +227,12 @@ degradations (`offline_mode`, `not_found`, partial `init`). The sanitizer
 strips host identity (hostname, machine_id, boot_id, absolute root path) — an
 audit is confidential, fixture or not. Regenerate and commit the diff after any
 envelope change, and never hand-write an envelope.
+
+`audit-ip.json` is the second fixture, and it exists for one reason: a suite
+that only ever loads v0.2 audits would call v0.3 support a claim. It carries a
+live `ip` result (`partial`, nine notes) and the sixteen-collector set, and
+`test_ip_collector.py` holds the collector's shape — flat addresses with a
+nullable `dev`, nothing nested under an interface — against it.
 
 `sbom-debian12.json` and `grype-report-debian12.json` are a real grype run
 against that audit (needs grype + `grype db update`): the SBOM is

@@ -6,8 +6,13 @@ username. A committed fixture must leak neither, so the regeneration pipeline
 is `probe | sanitize > audit-offline.json`: the shapes stay real, only the
 identity is replaced.
 
-Run from the repository root (see regenerate.sh).
+The audit id is replaced too, and is the one thing a fixture must choose: two
+committed fixtures with the same id cannot be loaded into one database, and one
+database is how successive audits are compared. `--id` names it explicitly.
+
+Run from the repository root (see the Fixtures section of the README).
 """
+import argparse
 import json
 import sys
 
@@ -16,9 +21,9 @@ FIXTURE_HOSTNAME = "fixture"
 FIXTURE_ROOT = "analysis/tests/fixtures/root"
 
 
-def sanitize(env: dict) -> dict:
+def sanitize(env: dict, audit_id: str = FIXTURE_ID) -> dict:
     audit = env["audit"]
-    audit["id"] = FIXTURE_ID
+    audit["id"] = audit_id
     audit["hostname"] = FIXTURE_HOSTNAME
     audit["machine_id"] = None
     audit["boot_id"] = None
@@ -30,8 +35,15 @@ def sanitize(env: dict) -> dict:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="sanitise a perquisition audit on STDIN")
+    parser.add_argument(
+        "--id",
+        default=FIXTURE_ID,
+        help="audit id to write: one per committed fixture (default: the offline one)",
+    )
+    args = parser.parse_args()
     env = json.load(sys.stdin)
-    json.dump(sanitize(env), sys.stdout, indent=2, ensure_ascii=False)
+    json.dump(sanitize(env, args.id), sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0
 
