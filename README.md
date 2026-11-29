@@ -54,10 +54,11 @@ changed nothing in the envelope, so this library answers it with no new code. A
 probe minor can only reach this side through `data`, and only `packages` is ever
 projected out of JSON — a new collector is a query, not a migration.
 
-The pair was run as the release was prepared: probe 0.3.0 auditing a live
-container, its `ip` result (16 collectors, `ip` `partial`) loaded here into
-SQLite with its nine notes, and read back with `json_extract`. The `v0.2` row
-keeps its own tag for anyone still auditing with 0.2.x.
+The pair was run as this release was prepared: probe 0.3.0 auditing a live
+container — sixteen collectors, `ip` `partial` behind nine notes — loaded here
+into SQLite, and read back with `json_extract`. That audit is committed as
+`tests/fixtures/audit-ip.json`, so the row is reproducible rather than
+remembered.
 
 Tags are never moved: a moved tag silently changes what a past report was
 tested against, which is the one thing provenance cannot survive.
