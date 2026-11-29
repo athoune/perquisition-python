@@ -14,3 +14,8 @@ dist/
 audit.json
 run.log
 session-*.md
+# So is a scan: `perquisition-analysis grype` writes its SBOM and report beside
+# the database (`<db>-grype/`), regenerable the same way. The probe ignores
+# `/*-grype/` for the same reason — and stray untracked files here would trip
+# tools/upgrade-upstream's preflight, which refuses work it does not own.
+/*-grype/
