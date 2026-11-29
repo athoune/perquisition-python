@@ -94,7 +94,13 @@ def test_rows_are_ordered_newest_first_and_name_a_series() -> None:
     rows = compatibility_table(README.read_text(encoding="utf-8"), "README.md")
     versions = [series(row[0]) for row in rows]
     assert versions == sorted(versions, reverse=True), f"rows are not newest-first: {versions}"
-    assert len(set(versions)) == len(versions), f"two rows for one probe series: {versions}"
+    # One row per *pair*: the README's own rule is "a minor adds a row" and the
+    # previous one keeps its own, so the probe column legitimately repeats
+    # (v0.3 was tested against 0.2.x and against 0.4.x). What must stay unique
+    # is the pair a reader would quote — two identical rows are a copy-paste,
+    # not two results.
+    pairs = list(zip(versions, [row[1] for row in rows]))
+    assert len(set(pairs)) == len(pairs), f"two rows for one pair: {pairs}"
     for _, library, _ in rows:
         assert _LIBRARY_SERIES.match(library), f"library column {library!r} must be `X.Y.x`"
 

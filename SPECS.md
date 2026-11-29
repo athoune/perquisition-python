@@ -49,10 +49,14 @@ Never:
   sanitised (hostname, `machine_id`, `boot_id`, absolute root). A hand-written
   envelope drifts from the schema the day it moves, and then the suite passes
   for the wrong reason.
-- **One compatibility table, in the README.** One row per release:
+- **One compatibility table, in the README.** One row per *library* release —
+  which is why the probe column repeats: a minor adds a row and the previous
+  one keeps its own, so "0.4.x and 0.2.x both ran against v0.3" stays readable
+  instead of one claim erasing the other:
 
   | probe | library | envelope |
   |---|---|---|
+  | v0.3 | 0.4.x | 1.0 |
   | v0.3 | 0.2.x | 1.0 |
   | v0.2 | 0.1.x | 1.0 |
 
