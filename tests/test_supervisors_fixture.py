@@ -2,8 +2,8 @@
 
 `audit-supervisors.json` is probe **0.5.0 built at the `v0.5` tag** (the tag's
 commit travels in `probe.commit`) run over `tests/fixtures/root`. It is the
-fourth fixture and the one that makes the README's newest row — `v0.5 ↔ 0.5.x`
-— a result instead of a claim: the three older fixtures were all produced by
+fourth fixture and the one that makes the table's `| v0.5 | 0.5.x | 1.0 |` row
+a result instead of a claim: the three older fixtures were all produced by
 probes that never published this collector, so none of them can say the row was
 run. What it holds is not a supervisor (the miniature root declares none) but
 the collector's own discipline: every configured source consulted and answered,
@@ -21,7 +21,7 @@ import pytest
 from perquisition.db import connect, load_file
 
 FIXTURE = Path(__file__).parent / "fixtures" / "audit-supervisors.json"
-UPSTREAM = Path(__file__).parent / "fixtures" / "UPSTREAM"
+README = Path(__file__).parent.parent / "README.md"
 AUDIT_ID = "00000000-0000-4000-8000-000000000004"
 
 
@@ -48,24 +48,22 @@ def series(text: str) -> tuple[int, int]:
     return int(major), int(minor)
 
 
-def test_the_fixture_comes_from_the_release_it_vouches_for(conn) -> None:
-    # The README row `| v0.5 | 0.5.x | 1.0 |` means "an audit from that probe
-    # release was loaded here". Two documents have to agree for that to be
-    # true: `UPSTREAM` (what refresh-upstream vendored) and the provenance
-    # inside the audit itself — same series, and a commit that names a source
-    # rather than `go run`'s placeholder.
-    tag = next(
-        line.split(" ")[0]
-        for line in UPSTREAM.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    )
+def test_the_fixture_proves_the_row_it_earned(conn) -> None:
+    # What this fixture backs is the table's `| v0.5 | …` row: an audit from
+    # that probe release was loaded here. It is deliberately *not* tied to
+    # `UPSTREAM`, which names the vendored artifact and moves with every
+    # refresh — this fixture is an older probe on purpose, exactly the history
+    # the table exists to keep ("a minor adds a row and the previous one keeps
+    # its own"). The row for its series must exist, or the claim this fixture
+    # exists for has no artifact anybody can find.
     probe_version, probe_commit = conn.execute(
         "SELECT probe_version, probe_commit FROM audit WHERE audit_id = ?",
         (AUDIT_ID,),
     ).fetchone()
-    assert series(probe_version) == series(tag), (
-        f"the fixture was built by probe {probe_version}, UPSTREAM vendors {tag}: "
-        "one of the two is not the release this row is about"
+    major, minor = series(probe_version)
+    assert f"| v{major}.{minor} |" in README.read_text(encoding="utf-8"), (
+        f"probe {probe_version} was loaded here, yet no table row names "
+        f"v{major}.{minor}: a fixture with no row is evidence nobody can find"
     )
     assert probe_commit and probe_commit != "unknown", (
         "built without the Makefile's ldflags: probe.commit is how a reader "

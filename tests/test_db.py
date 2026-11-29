@@ -35,7 +35,13 @@ def test_audit_row_carries_identity(conn: sqlite3.Connection, envelope: dict) ->
     assert row["machine_id"] is None
     assert row["mode"] == "offline"
     assert row["schema_version"] == "1.0.0"
-    assert row["root"] == "analysis/tests/fixtures/root"
+    # The point is the round trip, not one spelling: `audit.root` has to come
+    # back exactly as the envelope said it. Comparing against a literal here
+    # pinned `analysis/tests/fixtures/root`, a path from before the package
+    # moved out of the probe repository — and the next refresh vendors the
+    # probe's own `schema/fixtures/root`, which would have failed this test
+    # for writing the truth down.
+    assert row["root"] == envelope["audit"]["root"]
     assert row["probe_name"] == "perquisition"
     assert json.loads(row["requested"])  # JSON arrays survive as text
     assert row["loaded_at"]
@@ -48,7 +54,11 @@ def test_every_collector_gets_exactly_one_row(
     rows = conn.execute(
         "SELECT collector, status FROM collector_result ORDER BY collector"
     ).fetchall()
-    assert len(rows) == len(envelope["results"]) == 13
+    # One row per collector the envelope published. The *count* belongs to the
+    # probe — v0.3 shipped sixteen, v0.6 twenty-one — so it is read from the
+    # envelope rather than pinned here: a literal would fail every probe minor
+    # for a fact the compatibility table already records.
+    assert len(rows) == len(envelope["results"])
     expected = {name: r["status"] for name, r in envelope["results"].items()}
     assert {r["collector"]: r["status"] for r in rows} == expected
 

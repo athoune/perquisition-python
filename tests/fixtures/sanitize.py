@@ -19,7 +19,12 @@ import sys
 
 FIXTURE_ID = "00000000-0000-4000-8000-000000000001"
 FIXTURE_HOSTNAME = "fixture"
-FIXTURE_ROOT = "analysis/tests/fixtures/root"
+# The tree committed *in this repository* (tests/fixtures/root) — fixtures
+# generated here are taken from it. The old value, `analysis/tests/fixtures/root`,
+# named the probe's tree from when this package lived there; it produced
+# fixtures pointing at a tree nobody had, which is the same lie the probe's
+# published fixture carried. The probe now writes its own `schema/fixtures/root`.
+FIXTURE_ROOT = "tests/fixtures/root"
 
 
 def sanitize(env: dict, audit_id: str = FIXTURE_ID) -> dict:
