@@ -9,8 +9,12 @@ dist/
 *.egg-info/
 
 # Databases are derived artifacts: regenerate with `perquisition-analysis load`.
+# `*.db` is the same artifact under whatever name `--db` was given; left
+# untracked it reads as work this repository does not own, which is what trips
+# tools/upgrade-upstream's preflight.
 *.sqlite
 *.sqlite-journal
+*.db
 audit.json
 run.log
 session-*.md
