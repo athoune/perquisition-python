@@ -54,10 +54,25 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
-v0.9 is the newest row, and the first whose refresh moved something
-code-adjacent rather than only `data`: the envelope is still 1.0 and the schema
-is byte-identical, but 0.7.0 handed the container inventory from
-`packages[].containers` to §6.18's `containers` collector — a move this library
+v0.10 is the newest row, and the quietest one yet: the schema is byte-identical,
+and the refresh moved no code — 0.7.3 already read both spellings of
+`packages[].container` (`sbom.py`), which 0.9.5 changed from a 12-character
+prefix to the full id §6.18 publishes. Its one new fact is §6.18's
+`containers[].writable` — the bytes a container wrote outside every mount, and
+the `/changes` paths behind the count — and the audit vendored here cannot
+exercise it: a `--root` tree has no running container, so the collector answers
+`ok` with an empty inventory (its note says so), and the fixture's `packages`
+records carry no `container` key at all. The honest description of the row is
+therefore "the loader still loads it, and stores a field it does not interpret";
+the two container-scoped behaviours are covered by test doubles
+(`tests/conftest.py`), not by this audit. A fixture that proves the new field
+needs a live-container run on the probe side, which is a probe `make fixture`
+away — not something this repository may hand-write.
+
+v0.9 was the first row whose refresh moved something code-adjacent rather than
+only `data`: the envelope is still 1.0 and the schema is byte-identical, but
+0.7.0 handed the container inventory from `packages[].containers` to §6.18's
+`containers` collector — a move this library
 had already implemented in `containers_of` and `container_distro`, and the
 v0.9.2 fixture is the first that carries the new owner as an `ok`, empty
 inventory (a `--root` tree has no running container, which its note says). The
