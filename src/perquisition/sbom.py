@@ -3,7 +3,7 @@
 The probe enumerates; the local phase owns the standard. This module turns the
 `package` table plus the `distribution` facts into the document Grype reads.
 
-Three decisions, each a place where a plausible SBOM would have been wrong:
+Five decisions, each a place where a plausible SBOM would have been wrong:
 
 - **PURL by manager, namespace by distro, nothing where either is unknown.**
   The purl *type* comes from the manager that produced the record (dpkg -> deb,
@@ -24,6 +24,11 @@ Three decisions, each a place where a plausible SBOM would have been wrong:
   host's distro are matched against advisories they do not belong to, and
   against version schemes they do not use. A scope whose distro is unknown is
   refused, never folded into another scope's document.
+- **The package join key is the container's full id.** `containers[].id` and
+  `packages[].container` are the same string in the probe (SPECS §6.10,
+  §6.18); audits emitted before probe 0.10.0 carry a 12-character prefix in the
+  packages half. Both spellings are read, and a prefix that names two
+  containers is refused instead of attributed to one of them.
 """
 
 from __future__ import annotations
@@ -237,6 +242,65 @@ def container_distro(conn, audit_id: str, container_id: str) -> tuple[str, str]:
     return str(distro_id), str(version_id)
 
 
+def package_container_key(conn, audit_id: str, container_id: str) -> str:
+    """The spelling `package.container` uses for one inventory container id.
+
+    The probe publishes the daemon's full id in both places — `containers[].id`
+    and `packages[].container` (probe SPECS §6.10, §6.18) — but audits emitted
+    before probe 0.10.0 carry a 12-character prefix in the packages half. An
+    audit is evidence and cannot be re-emitted, so both spellings must be read,
+    and neither may be assumed:
+
+    - an exact match is the key;
+    - otherwise the one stored key that is a prefix of the inventory id (or the
+      one inventory id that is a prefix of the key) is the key;
+    - a key that names two containers means two ids share the stored prefix:
+      joining on it would attribute another container's packages to this scope,
+      so the ambiguity is refused rather than resolved by luck;
+    - no key at all is not an error: the container may genuinely have no
+      package row (a distroless image, a merged dir we could not open), and
+      zero is the answer the caller reports.
+    """
+    keys = [
+        row[0]
+        for row in conn.execute(
+            "SELECT DISTINCT container FROM package"
+            " WHERE audit_id = ? AND container IS NOT NULL AND container <> ''",
+            (audit_id,),
+        )
+    ]
+    if container_id in keys:
+        return container_id
+    matches = [
+        key
+        for key in keys
+        if container_id.startswith(key) or key.startswith(container_id)
+    ]
+    if not matches:
+        return container_id
+    if len(matches) > 1:
+        raise DistroError(
+            f"audit {audit_id}: container {container_id} matches {len(matches)}"
+            f" stored package keys ({', '.join(sorted(matches))}); picking one"
+            " would attribute another container's packages to this scope"
+        )
+    key = matches[0]
+    owners = sorted(
+        c["id"]
+        for c in containers_of(conn, audit_id)
+        if c["id"] == key or c["id"].startswith(key) or key.startswith(c["id"])
+    )
+    if len(owners) > 1:
+        raise DistroError(
+            f"audit {audit_id}: container {container_id} cannot be joined to its"
+            f" packages: the stored key {key!r} also matches"
+            f" {len(owners) - 1} other container(s) ({', '.join(owners)}); a"
+            " truncated id is not a join key, and attributing either"
+            " container's packages to this scope would be a guess"
+        )
+    return key
+
+
 def build_sbom(
     conn,
     audit_id: str,
@@ -270,10 +334,13 @@ def build_sbom(
             (audit_id,),
         ).fetchall()
     else:
+        # The join key, not the inventory's spelling: see
+        # package_container_key for the audits that predate probe 0.10.0.
+        key = package_container_key(conn, audit_id, container)
         rows = conn.execute(
             "SELECT * FROM package WHERE audit_id = ? AND container = ?"
             " ORDER BY position",
-            (audit_id, container),
+            (audit_id, key),
         ).fetchall()
 
     components: list[dict[str, Any]] = []

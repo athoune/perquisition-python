@@ -207,6 +207,32 @@ def test_one_document_per_scope(fake_grype, tmp_path, capsys) -> None:
     assert sorted(runs) == [1, 2]  # each document's matches stay on its own run
 
 
+def test_container_packages_stored_under_a_prefix_are_still_scanned(
+    fake_grype, tmp_path, capsys
+) -> None:
+    # The reported regression: a real audit joined nothing because the
+    # packages half carried a 12-character prefix, and every container was
+    # printed as "0 packages" with its package rows sitting right there.
+    db = _loaded_db(tmp_path, capsys)
+    full = "5c2de2e0541a88f6fa10f644745a402da3d4c709a0ce482dca43236b74bfd1db"
+    conn = sqlite3.connect(db)
+    try:
+        add_container(
+            conn,
+            cid=full,
+            package_id=full[:12],
+            distro={"id": "debian", "version_id": "12"},
+        )
+    finally:
+        conn.close()
+    capsys.readouterr()
+
+    assert main(["grype", "--db", str(db)]) == 0
+    out = capsys.readouterr().out
+    assert f"run 2 scope container:{full}:" in out
+    assert "0 packages" not in out
+
+
 def test_container_without_a_distro_is_skipped_and_the_host_still_scans(
     fake_grype, tmp_path, capsys
 ) -> None:

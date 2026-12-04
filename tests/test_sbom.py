@@ -189,6 +189,34 @@ def test_container_without_a_distro_is_refused(conn) -> None:
         container_distro(conn, AUDIT_ID, cid)
 
 
+def test_packages_stored_under_a_prefix_still_join_the_container(conn) -> None:
+    # Audits emitted before probe 0.10.0 carry a 12-character prefix in
+    # `packages[].container` while `containers[].id` is the full id. Reading
+    # only the inventory's spelling found zero rows and handed Grype an empty
+    # SBOM: a scan that never happened, reported as a clean one.
+    full = "5c2de2e0541a88f6fa10f644745a402da3d4c709a0ce482dca43236b74bfd1db"
+    add_container(conn, cid=full, package_id=full[:12])
+    doc = build_sbom(conn, AUDIT_ID, container=full)
+    assert [c["name"] for c in doc["components"]] == [
+        "in-container-0",
+        "in-container-1",
+    ]
+    meta = {p["name"]: p["value"] for p in doc["metadata"]["properties"]}
+    assert meta["perquisition:scope"] == f"container:{full}"
+
+
+def test_prefix_that_names_two_containers_is_refused(conn) -> None:
+    # Two ids sharing the stored prefix: the truncated key does not identify
+    # one container, and attributing either one's packages to this scope would
+    # be a guess that looks like a scan.
+    shared = "5c2de2e0541a"
+    first, second = shared + "0" * 52, shared + "1" * 52
+    add_container(conn, cid=first, package_id=shared)
+    add_container(conn, cid=second, package_id=shared)
+    with pytest.raises(DistroError, match="also matches 1 other container"):
+        build_sbom(conn, AUDIT_ID, container=first)
+
+
 def test_container_distro_needs_a_version(conn) -> None:
     # Same doctrine as the host's audit_distro: a missing VERSION_ID would
     # silently read as "not this distro" downstream.
