@@ -1,6 +1,6 @@
 [project]
 name = "perquisition"
-version = "0.7.1"
+version = "0.7.2"
 description = "Reference library for perquisition audit envelopes: validation, SQLite, findings, SBOM"
 readme = "README.md"
 requires-python = ">=3.11"
