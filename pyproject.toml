@@ -4,11 +4,37 @@ version = "0.7.1"
 description = "Reference library for perquisition audit envelopes: validation, SQLite, findings, SBOM"
 readme = "README.md"
 requires-python = ">=3.11"
+# PEP 639: the expression is the metadata, the file is the contract. Without
+# this line the wheel says MIT and ships no terms; naming the file is clearer
+# than relying on the backend's default glob, which is a behaviour to keep in
+# step with the pin at the bottom of this file.
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mathieu Lecarme" }]
+keywords = ["audit", "security", "inventory", "sbom", "cyclonedx"]
+# Only the interpreter CI proves is claimed: `requires-python` is the floor and
+# ci.yml runs exactly that floor. A 3.12 classifier would be a claim no gate
+# backs, and this project would rather say less than be wrong.
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Security",
+    "Topic :: System :: Systems Administration",
+]
 dependencies = ["jsonschema>=4.18"]
 
 [project.scripts]
 perquisition-analysis = "perquisition.cli:main"
+
+# The page PyPI renders: without these the description is a dead end — a reader
+# gets 20 KB of README and nowhere to click.
+[project.urls]
+Repository = "https://github.com/athoune/perquisition-python"
+Issues = "https://github.com/athoune/perquisition-python/issues"
+Probe = "https://github.com/athoune/perquisition"
 
 [dependency-groups]
 dev = [
@@ -17,7 +43,10 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+# Pinned like ruff and uv: what a wheel's metadata says must not change because
+# the backend published a release. The PEP 639 fields above are this backend's
+# behaviour, so its version is part of the packaging contract.
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
