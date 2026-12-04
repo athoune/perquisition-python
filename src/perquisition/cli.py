@@ -28,6 +28,7 @@ from .sbom import (
     build_sbom,
     container_distro,
     containers_of,
+    package_container_key,
     write_json,
     write_sbom,
 )
@@ -261,9 +262,18 @@ def _cmd_grype(args: argparse.Namespace) -> int:
         overrides = _parse_container_distros(args.container_distro or [])
         scopes: list[tuple[str, str | None]] = [("host", None)]
         for container in containers_of(conn, audit_id):
+            # The package rows may spell the id differently from the inventory
+            # (audits emitted before probe 0.10.0 carry a 12-character prefix).
+            # Joining on the inventory's spelling alone found zero rows and
+            # reported a container with packages as having nothing to scan.
+            try:
+                key = package_container_key(conn, audit_id, container["id"])
+            except DistroError as exc:
+                print(f"scope container:{container['id']}: SKIPPED — {exc}")
+                continue
             records = conn.execute(
                 "SELECT COUNT(*) FROM package WHERE audit_id = ? AND container = ?",
-                (audit_id, container["id"]),
+                (audit_id, key),
             ).fetchone()[0]
             if records == 0:
                 # Explicit, not silent: an inventory with no records has

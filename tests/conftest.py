@@ -135,9 +135,11 @@ def grype_argv(tmp_path: Path):
 
 
 # The shape a loaded audit must have for scope tests: package rows tagged with
-# a container's short id, plus the `data.containers` entry `containers[].distro`
-# is read from. Both halves matter — the probe writes the short id in both
-# places, and the distro lives only in the second one.
+# the id `packages[].container` carries, plus the `data.containers` entry
+# `containers[].distro` is read from. Both halves matter — the distro lives
+# only in the second one. `package_id` mirrors an audit emitted before probe
+# 0.10.0, where the packages half was a 12-character prefix of the inventory's
+# full id: the case that made a container scope read zero packages.
 DEFAULT_CONTAINER_DISTRO = {"id": "alpine", "version_id": "3.21"}
 
 
@@ -145,13 +147,14 @@ def add_container(
     conn,
     *,
     cid: str = "5c2de2e0541a",
+    package_id: str | None = None,
     name: str = "forgejo",
     image: str = "codeberg.org/forgejo/forgejo:16",
     distro: dict | None = DEFAULT_CONTAINER_DISTRO,
     records: int = 2,
     manager: str = "apk",
 ) -> str:
-    """Give the loaded fixture audit one container; returns its short id.
+    """Give the loaded fixture audit one container; returns its inventory id.
 
     The inventory has an owner, and the owner moved with the probe: from
     `packages[].containers` to §6.18's `containers` collector (probe SPECS
@@ -162,21 +165,30 @@ def add_container(
 
     `distro=None` mirrors an image with no os-release (distroless, or a probe
     older than the field) — the case that must be refused rather than answered
-    with the host's identity.
+    with the host's identity. `package_id` writes the package rows under a
+    different spelling of the same id (a prefix), which is what an audit
+    emitted before probe 0.10.0 carries.
     """
+    # Positions are allocated past whatever is already there: two containers in
+    # one audit must not collide on the primary key.
+    position = conn.execute(
+        "SELECT COALESCE(MAX(position), 0) FROM package WHERE audit_id = ?",
+        (AUDIT_ID,),
+    ).fetchone()[0]
+    stored_id = package_id or cid
     for i in range(records):
         conn.execute(
             "INSERT INTO package (audit_id, position, manager, name, version,"
             " arch, db, container) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 AUDIT_ID,
-                1000 + i,
+                position + 1 + i,
                 manager,
                 f"in-container-{i}",
                 "1.0",
                 "aarch64",
                 "/lib/apk/db/installed",
-                cid,
+                stored_id,
             ),
         )
     row = conn.execute(
