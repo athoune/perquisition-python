@@ -1,0 +1,124 @@
+# Publish on a tag: the tag is the release, and the release is what PyPI gets.
+# `v*` is the only push that reaches it — a branch push must never upload.
+#
+# Trusted Publishing, no stored token: PyPI mints a short-lived credential from
+# this job's OIDC identity, so there is no `PYPI_TOKEN` secret to leak, rotate
+# or forget. PyPI must know this workflow before the first upload
+# (https://pypi.org/manage/account/publishing/ — a *pending* publisher while
+# the project does not exist yet):
+#
+#   project name: perquisition        # free when this file was written
+#   owner:        athoune
+#   repository:   perquisition-python
+#   workflow:     publish.yml
+#   environment:  pypi                # the one named on the job below
+#
+# The manual dispatch is the bootstrap, and nothing else: a tag cut before this
+# file existed (v0.7.0) has no workflow at its commit — GitHub reads the
+# workflow from the tagged tree — so it can only be published by asking for it
+# here, with the same gates and the same version check.
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (must already be pushed)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: build and publish
+    runs-on: ubuntu-latest
+    # The trusted publisher is registered for this repository only: a mirror
+    # that copies the tag has nothing to exchange, and should say so early.
+    if: github.repository == 'athoune/perquisition-python'
+    environment:
+      name: pypi
+      url: https://pypi.org/p/perquisition
+    permissions:
+      # The OIDC token PyPI exchanges for a short-lived upload credential.
+      id-token: write
+      contents: read
+    env:
+      # A tag push names the tag; the manual dispatch names it in the input.
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      # Actions pinned by commit SHA, tags are the comment: a tag can be moved,
+      # the job must not change because a third party published a release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      # Same interpreter as ci.yml: `requires-python`'s floor (SPECS §10.3).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      # uv pinned where ci.yml pins it, for the same reason: every version the
+      # gates resolve comes from uv.lock, uv itself from one declared version.
+      - name: install uv
+        run: python -m pip install "uv==0.13.10"
+      - name: sync exactly what uv.lock says
+        run: uv sync --locked --all-groups
+      # The gates, re-run on the tagged tree. ci.yml also runs on a tag push,
+      # but an upload must not depend on another workflow's result: these are
+      # the same four commands, not a second definition.
+      - name: ruff check
+        run: uv run ruff check .
+      - name: ruff format
+        run: uv run ruff format --check .
+      - name: pytest
+        run: uv run pytest
+      # One number, three places: pyproject's version, the `__version__` a
+      # program reports, the tag a consumer pins. `tools/release` keeps them in
+      # step before it tags; this refuses a tag made by hand.
+      - name: the tag names this commit's version
+        run: |
+          set -eu
+          tag="${RELEASE_TAG#v}"
+          pyproject="$(uv run python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          reported="$(uv run python -c 'import perquisition; print(perquisition.__version__)')"
+          if [ "$pyproject" != "$reported" ]; then
+            echo "error: pyproject says $pyproject, __version__ says $reported" >&2
+            exit 1
+          fi
+          if [ "$tag" != "$pyproject" ]; then
+            echo "error: tag v$tag, pyproject says $pyproject" >&2
+            exit 1
+          fi
+          echo "publishing $pyproject as v$tag"
+      - name: build
+        run: uv build
+      # What the wheel owes a consumer: validation *is* the vendored schema
+      # being executed (README), so a wheel that lost it would install fine and
+      # check nothing. The grype configuration is the other packaged file.
+      - name: the wheel carries what it promises
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import pathlib, tomllib, zipfile
+
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          wheel = pathlib.Path("dist") / f"perquisition-{version}-py3-none-any.whl"
+          assert wheel.is_file(), f"missing {wheel}"
+          names = set(zipfile.ZipFile(wheel).namelist())
+          for required in (
+              "perquisition/schema/envelope.schema.json",
+              "perquisition/data/grype.yaml",
+              f"perquisition-{version}.dist-info/METADATA",
+          ):
+              assert required in names, f"{required} is not in {wheel.name}"
+          print(f"{wheel.name}: {len(names)} entries, schema and grype.yaml on board")
+          PY
+      - name: publish to PyPI
+        # Attestations (PEP 740) are produced and uploaded by the action
+        # itself: build provenance travels with the files, not in a README.
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

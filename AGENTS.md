@@ -65,7 +65,11 @@ definition.
    explicit `X.Y.Z`): it keeps the distribution version, `__version__` and the
    tag in agreement, and refuses a dirty tree or an existing tag. Vendoring and
    release are separate commits on purpose — the row promises the release that
-   ships it — and a tag is never moved.
+   ships it — and a tag is never moved. Pushing that tag is the publish:
+   `.github/workflows/publish.yml` runs the gates again, refuses a tag that
+   disagrees with the package version, and uploads through Trusted Publishing
+   (no token stored). Push one tag — `git push origin vX.Y.Z` — never `--tags`:
+   the older release tags are local, and each one would upload its own version.
 
 The vendored copies are generated. Never edit `src/perquisition/schema/` or
 `tests/fixtures/audit-offline.json` by hand: a hand-edited copy is a test that

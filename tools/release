@@ -25,8 +25,10 @@ What it does, in order: bump, refresh the lock, install, test, verify that the
 three numbers agree, commit the bump, tag it. If the tests fail, the working
 tree is restored and nothing is tagged.
 
-It does not push. Publishing is the maintainer's decision, and the last line it
-prints is the command that does it.
+It does not push. Publishing is the maintainer's decision: the last lines print
+the push of the release commit and of that one tag, which is what
+`.github/workflows/publish.yml` uploads to PyPI through Trusted Publishing —
+no token is stored anywhere.
 """
 
 from __future__ import annotations
@@ -194,7 +196,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"tagged {tag} at {git('rev-parse', '--short', 'HEAD')}")
-    print("publish:  git push && git push --tags")
+    print(f"publish:  git push && git push origin {tag}")
+    print(
+        "          the tag push is the publish: .github/workflows/publish.yml"
+        " re-runs the gates and uploads this version to PyPI. Push one tag,"
+        " never --tags: every local release tag would upload its own version."
+    )
     return 0
 
 
