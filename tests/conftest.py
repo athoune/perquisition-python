@@ -153,6 +153,13 @@ def add_container(
 ) -> str:
     """Give the loaded fixture audit one container; returns its short id.
 
+    The inventory has an owner, and the owner moved with the probe: from
+    `packages[].containers` to §6.18's `containers` collector (probe SPECS
+    §6.10, §6.18). The container is seeded in the section that answers for the
+    vendored fixture — a `--root` tree, whose own inventory is empty by
+    construction, so every test adds the row it needs. The package rows are
+    what a container-scoped SBOM reads.
+
     `distro=None` mirrors an image with no os-release (distroless, or a probe
     older than the field) — the case that must be refused rather than answered
     with the host's identity.
@@ -174,12 +181,20 @@ def add_container(
         )
     row = conn.execute(
         "SELECT data FROM collector_result WHERE audit_id = ?"
-        " AND collector = 'packages'",
+        " AND collector = 'containers'",
         (AUDIT_ID,),
     ).fetchone()
     # row[0], not row["data"]: this helper serves both perquisition's Row
     # connections and the plain sqlite3.connect the CLI tests use.
-    data = json.loads(row[0])
+    if row is None:
+        data = {"containers": [], "runtimes": [], "sources": []}
+        conn.execute(
+            "INSERT INTO collector_result (audit_id, collector, status, data)"
+            " VALUES (?, 'containers', 'ok', ?)",
+            (AUDIT_ID, json.dumps(data)),
+        )
+    else:
+        data = json.loads(row[0])
     containers = data.setdefault("containers", [])
     containers[:] = [c for c in containers if c.get("id") != cid]
     containers.append(
@@ -193,7 +208,7 @@ def add_container(
     )
     conn.execute(
         "UPDATE collector_result SET data = ? WHERE audit_id = ?"
-        " AND collector = 'packages'",
+        " AND collector = 'containers'",
         (json.dumps(data), AUDIT_ID),
     )
     conn.commit()

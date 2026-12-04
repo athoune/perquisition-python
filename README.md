@@ -40,6 +40,7 @@ series. Reading the probe's Go source is never necessary: the schema and
 
 | probe | library | envelope |
 |---|---|---|
+| v0.9 | 0.7.x | 1.0 |
 | v0.6 | 0.6.x | 1.0 |
 | v0.5 | 0.5.x | 1.0 |
 | v0.3 | 0.4.x | 1.0 |
@@ -52,11 +53,24 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
-v0.5 is the newest row, and it is the same story as v0.3: it added the
-`supervisors` collector (§6.19) and left the envelope alone — so the refresh
-from `v0.5` changed `UPSTREAM` and not one byte of the schema or the published
-fixture, and the new collector reached this side as a `data` key the loader
-already stores. The pair was run as this release was prepared: probe 0.5.0 (the
+v0.9 is the newest row, and the first whose refresh moved something
+code-adjacent rather than only `data`: the envelope is still 1.0 and the schema
+is byte-identical, but 0.7.0 handed the container inventory from
+`packages[].containers` to §6.18's `containers` collector — a move this library
+had already implemented in `containers_of` and `container_distro`, and the
+v0.9.2 fixture is the first that carries the new owner as an `ok`, empty
+inventory (a `--root` tree has no running container, which its note says). The
+audit vendored here is a stamped build — probe `0.9.2`, commit `213064c`, 22
+collectors over the same miniature root — so the row's work was not code: it
+was the test doubles, which seeded the inventory in the old owner and had to
+follow the move (`add_container` publishes in §6.18's result; the refusal tests
+remove *that* result, and the selection entry with it, to reach the `packages`
+fallback older audits still use).
+
+v0.5 is the same story as v0.3: it added the `supervisors` collector (§6.19)
+and left the envelope alone — so the refresh from `v0.5` changed `UPSTREAM` and
+not one byte of the schema or the published fixture, and the new collector
+reached this side as a `data` key the loader already stores. The pair was run as this release was prepared: probe 0.5.0 (the
 `v0.5` tag, whose commit travels in `probe.commit`) auditing
 `tests/fixtures/root` — twenty collectors, `supervisors` `ok` behind its
 `--root` note — loaded here into SQLite and read back with `json_extract`. That
