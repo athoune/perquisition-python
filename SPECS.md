@@ -35,6 +35,14 @@ Never:
 
 ## 1. The contract and its versions
 
+Two documents are called `SPECS.md` and they share no section numbers. This one
+is the library's: §3 is the findings document, §6 the command line. The
+envelope's prose is the **probe's** `SPECS.md` §3, and each collector's `data`
+shape its §6, versioned additively by the probe's `DATA-CHANGELOG.md`. A
+citation of the probe therefore names it — "probe SPECS §6.18" — and a bare
+`§N` means this document; a bare reference to a section this file does not have
+(`§6.10`, `§12`) is a defect, not a shorthand.
+
 - **Vendored, pinned, refreshed on purpose.** The schema is copied *inside the
   package* (`perquisition/schema/envelope.schema.json`, so an installed wheel
   carries it) and the sanitised fixture into `tests/fixtures/`, both taken from
@@ -44,7 +52,9 @@ Never:
   The fetch goes through the GitHub contents API, never a raw URL: raw URLs
   carry no Authorization header, so a private probe repository answers 404 —
   the same answer as "this tag has no schema", and a tool that cannot tell those
-  apart teaches the wrong lesson.
+  apart teaches the wrong lesson. The probe is public today, so the token is
+  optional; the contents API stays the access path so the distinction survives
+  the day it matters again.
 - **Fixtures are produced by the real probe**, never hand-written, then
   sanitised (hostname, `machine_id`, `boot_id`, absolute root). A hand-written
   envelope drifts from the schema the day it moves, and then the suite passes
@@ -256,7 +266,7 @@ their JSON form, `json.dumps(sort_keys=True)`. Timestamps appear only as data
 | an observation without a timestamp, or with a truncated `sha256` | a measurement nobody can re-fetch must be reproducible from the record |
 | a `coverage.violations` count that is not an integer | a boolean has been computed by an accident |
 | `coverage.violations` ≠ findings for that rule | one of the two is lying |
-| a snapshot with `as_of > audit.finished_at` | judging the past with the future (§6.2) |
+| a snapshot with `as_of > audit.finished_at` | judging the past with the future (§5.1) |
 | an unknown `contract` | the document shape is versioned too |
 
 ## 4. Analysers
@@ -402,14 +412,15 @@ keep it shorter than the next change.
 
 ### 10.2 Who owns the data changelog
 
-The probe repository, next to `SPECS.md` §6, because that is where a `data`
-shape changes and where the obligation can be enforced. It is **not vendored
-here**: `tools/refresh-upstream` copies exactly the two artifacts this library
-validates and tests against — the schema and a fixture — and a third generated
-copy would be one more document to keep in step for a file nothing here
-branches on. A consumer gating a capability on a collector's `data` reads that
-changelog in the probe repository; the library keeps `audit.probe_version` on
-every stored audit, so which release produced a fact is a column, not a guess.
+The probe repository, next to the probe's `SPECS.md` §6, because that is where
+a `data` shape changes and where the obligation can be enforced. It is **not
+vendored here**: `tools/refresh-upstream` copies exactly the two artifacts this
+library validates and tests against — the schema and a fixture — and a third
+generated copy would be one more document to keep in step for a file nothing
+here branches on. A consumer gating a capability on a collector's `data` reads
+that changelog in the probe repository; the library keeps `audit.probe_version`
+on every stored audit, so which release produced a fact is a column, not a
+guess.
 
 ### 10.3 Python floor and typing
 
