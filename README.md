@@ -55,8 +55,28 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
-v0.10 is the newest row, and the quietest one yet: the schema is byte-identical,
-and the refresh moved no code — 0.7.3 already read both spellings of
+v0.11 is the newest row, and the one where the fixture stops answering: the
+schema is byte-identical again (envelope 1.0, not a byte moved) and no code
+moved either, because a collector is a `results` key this library stores and
+never interprets. What 0.11.0 added is three collectors — `pam` (§6.23),
+`auditd` (§6.24), `ssh` (§6.25) — and two fields on existing ones:
+`accounts.users[].authorized_keys`, and `supervisors.declared[].oneshot`. The
+audit vendored here carries twenty-five collectors, and answers the three new
+ones `skipped`/`not_found`: the `--root` tree has no PAM configuration, no
+audit configuration (plus two notes saying the netlink and `/proc/cmdline`
+describe a kernel an offline run did not consult) and no SSH server. Their
+`data` is `null`, which the loader stores as it stores any other null. The
+credential half of §6.20 is the one new fact the fixture *does* carry:
+`authorized_keys` is `[]` on every account — the definite answer the collector
+documents for a home it looked at and found empty. `oneshot` does not appear at
+all, since the root runs no s6-rc. So this row's honest claim is "the loader
+accepts the new shapes and stores them verbatim", not "the new facts are
+proven"; proving them needs a host with a PAM stack, an audit policy and an
+sshd, which is a probe `make fixture` away and never something this repository
+may hand-write.
+
+v0.10 was the quietest row until this one: the schema is byte-identical, and
+the refresh moved no code — 0.7.3 already read both spellings of
 `packages[].container` (`sbom.py`), which 0.9.5 changed from a 12-character
 prefix to the full id §6.18 publishes. Its one new fact is §6.18's
 `containers[].writable` — the bytes a container wrote outside every mount, and
