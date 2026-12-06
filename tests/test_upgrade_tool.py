@@ -128,18 +128,40 @@ def test_indentation_of_a_nested_table_is_kept() -> None:
 
 
 def test_a_released_current_series_passes_the_promise_to_the_next_minor() -> None:
-    # pyproject says 0.5.0 and 0.5.x already carries a row — it shipped, so the
-    # row this upgrade writes promises 0.6.x, the release that will carry it.
-    assert upgrade.library_series_for(rows(TABLE), "0.5.0") == "0.6.x"
+    # pyproject says 0.5.0, the tag v0.5.0 exists and 0.5.x already carries a
+    # row — it shipped, so the row this upgrade writes promises 0.6.x, the
+    # release that will carry it.
+    assert upgrade.library_series_for(rows(TABLE), "0.5.0", tagged=True) == "0.6.x"
 
 
 def test_a_series_still_awaiting_its_release_keeps_the_promise() -> None:
-    # No row names 0.5.x yet: the series is current *and* unreleased, and it is
-    # the one being tested right now — promising 0.6.x here would claim a run
-    # that has not happened.
+    # v0.5.0 is not tagged: the version is still releasable, and it is the one
+    # being tested right now — promising 0.6.x here would claim a run that has
+    # not happened.
     without_current = TABLE.replace("| v0.5 | 0.5.x | 1.0 |\n", "")
     assert rows(without_current)[0] == ("v0.3", "0.4.x", "1.0")
-    assert upgrade.library_series_for(rows(without_current), "0.5.0") == "0.5.x"
+    assert (
+        upgrade.library_series_for(rows(without_current), "0.5.0", tagged=False)
+        == "0.5.x"
+    )
+
+
+def test_a_tagged_version_is_released_even_with_no_row_of_its_own() -> None:
+    # The 0.9.0 case: it shipped the 0.8.0 tree under a new number, so it moved
+    # no upstream pair and left no row. The tag still says the number is spent,
+    # and a row written now must promise the release that will carry it — the
+    # table alone would have promised 0.9.x, which never held this fixture.
+    without_current = TABLE.replace("| v0.5 | 0.5.x | 1.0 |\n", "")
+    assert (
+        upgrade.library_series_for(rows(without_current), "0.5.0", tagged=True)
+        == "0.6.x"
+    )
+
+
+def test_an_untagged_version_with_a_row_still_passes_the_promise() -> None:
+    # The fallback for a clone whose tags were not fetched: a series that
+    # already carries a row was released, tag or no tag.
+    assert upgrade.library_series_for(rows(TABLE), "0.5.0", tagged=False) == "0.6.x"
 
 
 # --- series_of: what the arguments mean -------------------------------------

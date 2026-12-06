@@ -17,9 +17,11 @@ whole preparation as one transaction and commits only what the gates approved:
       - probe column: the tag's *series* (`v0.6`), since a patch never moves
         the contract;
       - library column: the first pair the table does not already claim — the
-        current series when its pair is free, otherwise the next minor. The row
-        therefore promises the release that carries it, and `tools/release
-        minor` is what keeps that promise;
+        current series when `v{version}` is not tagged yet, otherwise the next
+        minor. The tag, not the table, says the version is spent: a release
+        that moves no pair (0.9.0) leaves no row behind. The row therefore
+        promises the release that carries it, and `tools/release minor` is what
+        keeps that promise;
       - envelope column: the refreshed fixture's own `major.minor`, never a
         number typed by hand.
  3. The gates CI runs: `uv sync --locked --all-groups`, `ruff check`,
@@ -136,20 +138,39 @@ def insert_row(text: str, row: str) -> str:
     return "".join(lines[:position]) + f"{indent}{row}\n" + "".join(lines[position:])
 
 
-def library_series_for(rows: list[tuple[str, str, str]], version: str) -> str:
+def library_series_for(
+    rows: list[tuple[str, str, str]], version: str, *, tagged: bool
+) -> str:
     """The library series a new row promises.
 
     The column names the series about to *ship*, not the one running: the
     `v0.3 | 0.2.x` row was written while pyproject still said 0.1.1, and
-    `tools/release minor` made the promise true afterwards. So a current series
-    that already carries a row has been released and the next minor is the one
-    to promise; a current series with no row of its own is still waiting for
-    its release, and it is the honest answer.
+    `tools/release minor` made the promise true afterwards. So a version that
+    is already released must pass the promise to the next minor, and a current
+    version that can still be released is the honest answer.
+
+    "Released" is a tag, not a row. A release that changes no upstream pair —
+    0.9.0 shipped the 0.8.0 tree under a new number — adds no row, so reading
+    the table alone called a published version unreleased and promised its
+    series: the row then claimed a release that never carried the fixture. The
+    row test stays as a fallback for a clone whose tags were not fetched, where
+    it can only be right for a release that did move a pair.
     """
     major, minor, _patch = (int(n) for n in version.split("."))
     current = f"{major}.{minor}.x"
-    released = any(library == current for _, library, _ in rows)
+    released = tagged or any(library == current for _, library, _ in rows)
     return f"{major}.{minor + 1}.x" if released else current
+
+
+def version_is_tagged(version: str) -> bool:
+    """Whether `v{version}` already exists in this clone.
+
+    A tag is the durable record that a number is spent: `tools/release` refuses
+    to move one, so that version can never carry anything else. A tag that never
+    reached origin still counts — v0.8.0 was tagged and never published, and the
+    release after it had to take another number all the same.
+    """
+    return bool(git("tag", "--list", f"v{version}").strip())
 
 
 def paths_outside(status: str, managed: set[Path], root: Path) -> list[str]:
@@ -284,7 +305,17 @@ def main(argv: list[str] | None = None) -> int:
             raise UpgradeError("pyproject.toml: expected exactly one version line")
         major, minor, _patch = (int(n) for n in version[0].split("."))
         current_series = f"{major}.{minor}.x"
-        library_series = library_series_for(readme_rows, version[0])
+        tagged = version_is_tagged(version[0])
+        if not tagged and not git("tag", "--list").strip():
+            # A shallow clone carries no tags, so "is this version spent?" has
+            # no answer here; the row heuristic is all that is left, and it is
+            # only right for a release that moved a pair.
+            print(
+                "warning: this clone carries no tags; assuming "
+                f"{version[0]} is still releasable",
+                file=sys.stderr,
+            )
+        library_series = library_series_for(readme_rows, version[0], tagged=tagged)
         # A patch upgrade (v0.6.0 → v0.6.1) writes no row at all: the series is
         # already there, and a patch never moves the contract.
         series_in_table = any(series_of(r[0]) == probe_series for r in readme_rows)
