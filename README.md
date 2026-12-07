@@ -56,7 +56,23 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
-v0.11 is the newest row, and the one where the fixture stops answering: the
+v0.12 is the newest row, and the smallest fixture diff yet: the schema is
+byte-identical again (envelope 1.0), no code moved, and the vendored audit
+changed in four ways — the `probe` block, a few `duration_ms` values,
+`audit.requested` gaining two names, and two new `results` entries. Those
+entries are 0.12.0's whole surface: `etcd` (§6.26) and `consul` (§6.27), both
+`skipped`/`not_found`, because a `--root` tree carries no `/etc/etcd` and no
+`/etc/consul.d`. So this row claims what the v0.11 one did, one notch weaker:
+the loader accepts two more result keys and stores their `null` `data`
+verbatim. What §6.26 and §6.27 spend their words on — TLS paths with
+`key_present` by Stat, `unmapped[]` as key names and never values, `secrets[]`
+naming a token slot instead of reading it, consul's lexical merge order and
+its `conflicts[]` — is not exercised by this audit at all, and nothing here
+may invent it. Proving those shapes needs a host running etcd or consul, and a
+probe `make fixture` on it; until then this table's strongest claim is about
+acceptance, not about facts.
+
+v0.11 was the first row where the fixture mostly answered with silence: the
 schema is byte-identical again (envelope 1.0, not a byte moved) and no code
 moved either, because a collector is a `results` key this library stores and
 never interprets. What 0.11.0 added is three collectors — `pam` (§6.23),
@@ -76,7 +92,7 @@ proven"; proving them needs a host with a PAM stack, an audit policy and an
 sshd, which is a probe `make fixture` away and never something this repository
 may hand-write.
 
-v0.10 was the quietest row until this one: the schema is byte-identical, and
+v0.10 was the quietest row until v0.11: the schema is byte-identical, and
 the refresh moved no code — 0.7.3 already read both spellings of
 `packages[].container` (`sbom.py`), which 0.9.5 changed from a 12-character
 prefix to the full id §6.18 publishes. Its one new fact is §6.18's
