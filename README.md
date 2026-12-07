@@ -40,6 +40,7 @@ series. Reading the probe's Go source is never necessary: the schema and
 
 | probe | library | envelope |
 |---|---|---|
+| v0.12 | 0.11.x | 1.0 |
 | v0.11 | 0.10.x | 1.0 |
 | v0.10 | 0.8.x | 1.0 |
 | v0.9 | 0.7.x | 1.0 |
