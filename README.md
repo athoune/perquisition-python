@@ -57,8 +57,47 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
-v0.12 is the newest row, and the smallest fixture diff yet: the schema is
-byte-identical again (envelope 1.0), no code moved, and the vendored audit
+v0.13 is the newest row, and the first one whose schema is not byte-identical:
+one line moved, the file's own `description`, which counted "fifteen evolving
+objects" and now counts "one evolving payload per collector (twenty-nine
+today)". Not a structural byte — envelope 1.0, the same closed envelope — and
+no code moved, for the reason v0.11 and v0.12 already gave: a collector is a
+`results` key this library stores and never interprets, and only `packages` is
+ever projected out of JSON. The vendored audit gained two result entries,
+`vault` (§6.29) and `nomad` (§6.28), both `skipped`/`not_found` on a `--root`
+tree that carries neither `/etc/vault.d` nor `/etc/nomad.d`;
+`audit.requested` gained the same two names, and the rest of the diff is the
+`probe` block and a handful of `duration_ms` values. This refresh goes from
+`v0.12.0` straight to `v0.13.0`: `v0.12.1` never earned a row of its own — a
+patch does not move the contract — and its `apparmor` change travels with this
+one.
+
+What 0.12.1 and 0.13.0 actually spend words on, this audit does not exercise.
+`apparmor` now publishes the listing's own denominator — `profiles.lines`,
+`profiles.unparsed`, `profiles.unparsed_sample[]` — and takes
+`profiles.list[].mode` from the kernel's vocabulary (`kill`, `unconfined`,
+`user`) instead of a closed `enforce`/`complain` pair, so 181 lines can no
+longer be reported as 105 profiles, and `aa_status.other_modes{}` makes
+`enforce + complain + the rest` checkable. `kernelmodules` makes
+`loaded_count`, `built_in_count` and `modules[].built_in` nullable, because a
+kernel built without `CONFIG_MODULES` never creates `/proc/modules`, and
+`built_in` moves from `bool` to `bool|null`. Both collectors answer
+`skipped`/`offline_mode` here, with `data` `null`: an offline run reads neither
+`/sys` nor `/proc`, so the new shapes reach this side as nothing at all, and
+proving them needs a live host and a probe `make fixture` on it.
+
+One fact about this row is worth naming rather than papering over: the probe's
+`DATA-CHANGELOG.md` files `nomad` under **0.14.0**, yet the build that produced
+this fixture already carries the collector — it is in `audit.requested`, and it
+has a result. The probe's own rule is that a field a consumer cannot trace to a
+row keyed on the version that ships it must be treated as absent, so nothing
+here claims a shape for `nomad`'s payload, and neither does this library. That
+is free only because the result is `null`: a 0.13.0 audit from a Nomad host
+would carry a shape whose row names another release. One of the two is wrong,
+and both live in the probe.
+
+v0.12, one row down, is still the smallest fixture diff on record: the schema
+is byte-identical (envelope 1.0), no code moved, and the vendored audit
 changed in four ways — the `probe` block, a few `duration_ms` values,
 `audit.requested` gaining two names, and two new `results` entries. Those
 entries are 0.12.0's whole surface: `etcd` (§6.26) and `consul` (§6.27), both
