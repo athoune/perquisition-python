@@ -485,6 +485,88 @@ def test_a_snapshot_reference_is_evidence_when_the_document_declares_it(
     ]
 
 
+OBSERVATIONS_WITH_PROVENANCE = [
+    {
+        "name": "ports",
+        "at": "2026-11-29T14:02:11Z",
+        "sha256": "b" * 64,
+        "method": "nmap -Pn -sS",
+        "vantage": {"address": "203.0.113.9", "asn": 64500, "note": "office line"},
+        "status": "partial",
+    }
+]
+
+
+def test_an_observation_can_say_from_where_and_how_far_it_got(
+    envelope: dict,
+) -> None:
+    # A snapshot carries `as_of` in the document; a measurement's vantage is the
+    # same kind of provenance. Without it a reader has to fetch the archive to
+    # learn that "port 22 is open" was measured from an office line — the one
+    # fact that decides whether the measurement means anything.
+    document = base_document()
+    document["observations"] = OBSERVATIONS_WITH_PROVENANCE
+    validated = validate_document(document, envelope)
+    assert validated.to_dict()["observations"] == OBSERVATIONS_WITH_PROVENANCE
+
+
+@pytest.mark.parametrize(
+    ("vantage", "path", "message"),
+    [
+        ({}, "vantage", "required field"),
+        ({"address": "203.0.113.9", "city": "Paris"}, "vantage", "unknown field"),
+        ({"address": ""}, "vantage.address", "must not be empty"),
+        ({"address": "203.0.113.9", "asn": True}, "asn", "is not an ASN"),
+        ({"address": "203.0.113.9", "asn": -1}, "asn", "is not an ASN"),
+        ({"address": "203.0.113.9", "note": 5}, "note", "is not a note"),
+    ],
+)
+def test_a_vantage_is_closed_and_an_asn_is_a_number(
+    envelope: dict, vantage: dict, path: str, message: str
+) -> None:
+    document = base_document()
+    document["observations"] = [
+        {**OBSERVATIONS[0], "vantage": vantage},
+    ]
+    with pytest.raises(FindingsError) as caught:
+        validate_document(document, envelope)
+    assert caught.value.path.endswith(path), caught.value.path
+    assert message in str(caught.value)
+
+
+def test_an_observation_status_is_one_of_four(envelope: dict) -> None:
+    # The record's own four words, imported from `observation` — a copy here
+    # would be a second vocabulary for one measurement.
+    document = base_document()
+    document["observations"] = [{**OBSERVATIONS[0], "status": "maybe"}]
+    with pytest.raises(FindingsError) as caught:
+        validate_document(document, envelope)
+    assert caught.value.path == "$.observations[0].status"
+    assert "unknown status" in str(caught.value)
+
+
+def test_evidence_names_a_citation_it_does_not_point_into_one(
+    envelope: dict,
+) -> None:
+    # A consumer's spec asks for `{"kind": "observation", "name": "ports",
+    # "pointer": "/results/ports/data/…"}`. Refused on purpose: this library does
+    # not ship the record, so a pointer it cannot resolve is false precision —
+    # the same argument that keeps a snapshot reference pointer-free. What is
+    # checkable is the name plus the recorded `sha256`.
+    document = base_document()
+    document["observations"] = OBSERVATIONS
+    document["findings"][0]["evidence"] = [
+        {
+            "kind": "observation",
+            "name": "ports",
+            "pointer": "/results/ports/data/rows/0",
+        }
+    ]
+    with pytest.raises(FindingsError) as caught:
+        validate_document(document, envelope)
+    assert "pointer" in str(caught.value)
+
+
 def test_an_observation_reference_is_evidence_too(envelope: dict) -> None:
     document = base_document()
     document["observations"] = OBSERVATIONS
