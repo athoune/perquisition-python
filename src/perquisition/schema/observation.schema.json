@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/athoune/perquisition/schema/observation-1.schema.json",
+  "title": "perquisition observation record",
+  "x-observation-major": 1,
+  "description": "One outside measurement of an audited host, produced by a consumer's observe command, archived as a file, and cited by a findings document's observations[].sha256. Authored HERE, not vendored: the producer depends on this library, so the source of truth cannot live with the producer without becoming the private format that both projects refuse. It deliberately does NOT describe results[*].data — each check's payload belongs to its producer's spec, exactly as the envelope's schema leaves each collector's data to the probe, because evolving payloads in one file would be stale within a month. A validated record therefore means a well-formed measurement, not a validated set of facts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observer",
+    "subject",
+    "vantage",
+    "started_at",
+    "finished_at",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Read before anything else: it says which other fields to expect. The code refuses a major it does not implement, from `x-observation-major` above (one truth, no constant to drift).",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "observer": {
+      "description": "Who measured, and with what. `methods[]` names the binaries and versions, because a measurement whose tool is unknown cannot be compared with the next one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "methods"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "subject": {
+      "description": "What was measured. The addresses are the vantage's targets: a record with none describes nothing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["addresses"],
+      "properties": {
+        "hostname": { "type": ["string", "null"] },
+        "addresses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "vantage": {
+      "description": "From where. An outside fact is worth what its vantage is worth: a port open from an office line says nothing about a filtered network, and `asn` is null when the lookup was not made — never 0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address"],
+      "properties": {
+        "address": { "type": "string", "minLength": 1 },
+        "asn": { "type": ["integer", "null"], "minimum": 0 },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "started_at": {
+      "description": "ISO-8601 instant. The loader parses it and refuses `finished_at` before `started_at`; the schema only types it, as the envelope does for the probe's timestamps.",
+      "type": "string"
+    },
+    "finished_at": { "type": "string" },
+    "results": {
+      "description": "One entry per check that was asked for. Closed on purpose: the audit's collector names are open because the probe binary is the authority, and here nothing is — a misspelt check would be a record no rule ever reads.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": ["dns", "ports", "tls", "path", "favicon", "http", "index", "ct", "whois"]
+      },
+      "additionalProperties": { "$ref": "#/$defs/check" }
+    }
+  },
+  "$defs": {
+    "check": {
+      "description": "The probe's four statuses, for the reason its readers already know them: four words, one document, no second vocabulary. One deliberate divergence: `skipped` and `error` must carry a structured `error`, where the probe also accepts a note alone — a note is not something a machine can branch on, and an outside check that did not run owes its consumer a code.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "error", "data"],
+      "properties": {
+        "status": { "enum": ["ok", "partial", "error", "skipped"] },
+        "error": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/error" }
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/note" }
+        },
+        "data": {
+          "description": "The check's payload, or null when it produced nothing. Never `{}`: an empty object reads as a successful empty answer."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "ok" } },
+            "required": ["status"]
+          },
+          "then": { "properties": { "error": { "type": "null" } } }
+        },
+        {
+          "if": {
+            "properties": { "status": { "enum": ["skipped", "error"] } },
+            "required": ["status"]
+          },
+          "then": {
+            "required": ["error"],
+            "properties": { "error": { "$ref": "#/$defs/error" } }
+          }
+        }
+      ]
+    },
+    "error": {
+      "description": "Structured, never a free-text string: a consumer branches on the code. The list is the probe's twelve, which is the point of the symmetry, plus `not_applicable` — 'this check does not apply to this subject', which the probe never needs and an outside check does. Unknown codes are refused here, unlike the probe's: the producer is one tool this package can version, not a binary released on its own clock.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "not_implemented",
+            "offline_mode",
+            "permission_denied",
+            "not_found",
+            "timeout",
+            "exec_failed",
+            "parse_error",
+            "unsupported",
+            "no_data",
+            "incomplete_data",
+            "budget_exceeded",
+            "internal_error",
+            "invalid_input",
+            "not_applicable"
+          ]
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "detail": { "type": "object" }
+      }
+    },
+    "note": {
+      "description": "Human context. Carries no code, because a note that meant something to a machine would be an error.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string", "minLength": 1 },
+        "path": { "type": "string" }
+      }
+    }
+  }
+}
