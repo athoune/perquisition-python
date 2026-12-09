@@ -66,6 +66,7 @@ citation of the probe therefore names it — "probe SPECS §6.18" — and a bare
 
   | probe | library | envelope |
   |---|---|---|
+  | v0.13 | 0.12.x | 1.0 |
   | v0.12 | 0.11.x | 1.0 |
   | v0.11 | 0.10.x | 1.0 |
   | v0.10 | 0.8.x | 1.0 |

@@ -2,17 +2,17 @@
   "schema_version": "1.0.0",
   "probe": {
     "name": "perquisition",
-    "version": "0.12.0",
-    "commit": "ee19d76",
-    "built_at": "2026-12-07T08:34:09Z",
-    "config_sha256": "5fcd7e073144ed2e8cd1a65fe3d7a356b6c48f6423430f9b22aeac10b890c04e"
+    "version": "0.13.0",
+    "commit": "9fbf527",
+    "built_at": "2026-12-09T08:11:11Z",
+    "config_sha256": "4efd75880e8a1f8b66647d46007da40d8ed3047487bb6c28b5e0e159463518c2"
   },
   "audit": {
     "id": "00000000-0000-4000-8000-000000000001",
     "mode": "offline",
-    "started_at": "2026-12-07T08:34:11.844Z",
-    "finished_at": "2026-12-07T08:34:11.853Z",
-    "duration_ms": 8,
+    "started_at": "2026-12-09T08:11:13.918Z",
+    "finished_at": "2026-12-09T08:11:13.923Z",
+    "duration_ms": 4,
     "hostname": "fixture",
     "machine_id": null,
     "boot_id": null,
@@ -65,6 +65,7 @@
       "load",
       "machine",
       "network",
+      "nomad",
       "openrc",
       "packages",
       "pam",
@@ -75,6 +76,7 @@
       "sudo",
       "supervisors",
       "systemd",
+      "vault",
       "vhosts",
       "vpn"
     ],
@@ -90,7 +92,7 @@
           "message": "etc/shadow has no entry for 1 of the inventoried accounts: locked is null for them"
         }
       ],
-      "duration_ms": 1,
+      "duration_ms": 0,
       "data": {
         "users": [
           {
@@ -232,7 +234,7 @@
     "ansible": {
       "status": "ok",
       "error": null,
-      "duration_ms": 1,
+      "duration_ms": 0,
       "data": {
         "signals": [],
         "confidence": "none",
@@ -340,7 +342,7 @@
         "code": "not_found",
         "message": "no etcd on this host (checked /etc/etcd/etcd.conf, /etc/default/etcd, /etc/etcd/etcd.conf.yml, /etc/etcd/etcd.yaml)"
       },
-      "duration_ms": 2,
+      "duration_ms": 0,
       "data": null
     },
     "init": {
@@ -401,6 +403,15 @@
       "error": {
         "code": "offline_mode",
         "message": "offline mode: runtime data unavailable"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
+    "nomad": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no Nomad on this host (checked /etc/nomad.d)"
       },
       "duration_ms": 0,
       "data": null
@@ -514,7 +525,7 @@
         "code": "not_found",
         "message": "no PAM configuration on this host (checked etc/pam.d, usr/lib/pam.d, usr/share/pam/pam.d, etc/pam.conf)"
       },
-      "duration_ms": 1,
+      "duration_ms": 0,
       "data": null
     },
     "processes": {
@@ -534,7 +545,7 @@
           "message": "offline mode: no process tree in an audited image, so the surface is a bounded walk of the out-of-distro roots"
         }
       ],
-      "duration_ms": 1,
+      "duration_ms": 0,
       "data": {
         "paths": [],
         "repos": [],
@@ -576,7 +587,7 @@
         "code": "not_found",
         "message": "no sudoers file found (checked /etc/sudoers, /etc/sudoers.d)"
       },
-      "duration_ms": 2,
+      "duration_ms": 0,
       "data": null
     },
     "supervisors": {
@@ -669,10 +680,19 @@
       "duration_ms": 0,
       "data": null
     },
+    "vault": {
+      "status": "skipped",
+      "error": {
+        "code": "not_found",
+        "message": "no Vault on this host (checked /etc/vault.d, /vault/config, /etc/vault-agent.d, /etc/vault/config.hcl, /etc/vault/agent-config.hcl, /etc/vault.hcl)"
+      },
+      "duration_ms": 0,
+      "data": null
+    },
     "vhosts": {
       "status": "ok",
       "error": null,
-      "duration_ms": 1,
+      "duration_ms": 0,
       "data": {
         "servers": [],
         "virtual_hosts": [],
@@ -739,7 +759,7 @@
     "vpn": {
       "status": "ok",
       "error": null,
-      "duration_ms": 2,
+      "duration_ms": 1,
       "data": {
         "technologies": [],
         "sources": [
