@@ -85,6 +85,20 @@ citation of the probe therefore names it — "probe SPECS §6.18" — and a bare
 - **Versions are independent.** The probe and the library are separate
   projects with separate changelogs; pretending they share a number invites
   someone to assume `0.2 == 0.2` means anything.
+- **One contract is authored here, and says so.** Everything else in this
+  package is vendored; the observation record (§2.2,
+  `perquisition/schema/observation.schema.json`) is not, because it has no
+  upstream: its producer is a consumer tool that *depends on this library*, and
+  putting the source of truth there would be the private format both projects
+  refuse. It carries its own major (`x-observation-major`), which
+  `supported_observation_major()` reads **from the schema** — the same
+  one-truth rule as the envelope, so a constant cannot drift — and it gets no
+  column in the table below: that table pins a vendored artifact to a probe
+  tag, and "a table row with no corresponding tag is a claim, not a result". An
+  observation-major change is a library **minor** while this package is 0.x.
+  The price is stated where it is paid: this package cannot test the producer,
+  so a fixture for the record must come from a real run with its provenance,
+  never hand-written, for the reason the envelope's fixtures are not.
 
 ### 1.1 What is refused, and why
 
@@ -123,6 +137,7 @@ Stable, documented, tested:
 | `perquisition.semver` | `Version`, `parse`, `InvalidVersion` — precedence only, build metadata ignored |
 | `perquisition.db` | `connect`, `create_schema`, `load_file`, `DatabaseError`, the schema DDL |
 | `perquisition.view` | `AuditView`, `CollectorView`, `NotEvaluable` |
+| `perquisition.observation` | `parse_observation`, `validate_observation`, `ObservationView`, `CheckView`, `sha256_of`, `ObservationError`, `supported_observation_major` |
 | `perquisition.findings` | `Finding`, `Coverage`, `FindingsDocument`, `validate_document` |
 | `perquisition.analyser` | the `Analyser` protocol, `Snapshot` |
 | `perquisition.testing` | `assert_contract`, `assert_deterministic` |
@@ -155,6 +170,48 @@ convenient import.
 The permissive accessor is called `maybe()`, so the choice is visible in review.
 If the natural call returned `None` for both, the doctrine would be dead the
 first time someone writes `field(...) or 0`.
+
+### 2.2 The observation record (normative)
+
+The file behind `observations[].sha256`: one outside measurement of one host,
+from one vantage, per run. Its schema is
+`perquisition/schema/observation.schema.json` (§1), authored here rather than
+vendored, and the code refuses a major it does not implement before reading any
+other field.
+
+`parse_observation(text)` validates and returns an `ObservationView`:
+
+- `checks()` — the checks the record carries, in document order;
+- `check(name)` — a `CheckView`, or a typed `observation` cause whose reason
+  names the checks the record *does* carry: "the record says nothing about
+  `tls`" and "the producer misspelt `tls`" must not look the same in a report;
+- `observer`, `subject`, `vantage`, `started_at`, `finished_at` — the header, as
+  schema-guaranteed mappings and raw strings. There is no pointer accessor at
+  this level: `data` is the only part the schema leaves open, so
+  `check(name).field(pointer)` is where the accessor rule lives.
+
+`CheckView` mirrors `CollectorView`: `status`, `error`, `notes`, `data`,
+`usable` (`ok`/`partial`), `cause()`, `field(pointer)`, `maybe(pointer)`. Two
+differences from a collector, both deliberate:
+
+- **A missing path is an `observation` cause, not a `field` one.** A `field`
+  cause points into the envelope (§3.2), and the record is not part of the
+  document a report ships: that pointer would resolve nowhere. The cause
+  carries the check's name, and the path in its reason.
+- **`cause()` folds the producer's code into `reason`.** `cause.kind ==
+  "observation"` has no code field (§3.2), and dropping it would lose the only
+  machine-readable part of the refusal.
+
+`validate_observation(document)` is the producer's gate: a record the schema
+refuses must not be written. `sha256_of(bytes)` is the citation's other half —
+the digest is over the bytes **as archived**, never a re-serialization, which is
+why it refuses `str`: encoding a string is a decision the caller must make
+visibly, and two producers that pretty-print differently would otherwise publish
+two digests for one record.
+
+What the schema does not describe is `results[*].data`, exactly as the
+envelope's schema does not describe a collector's: a validated record is a
+well-formed measurement, not a validated set of facts.
 
 ## 3. The findings document (normative)
 

@@ -57,6 +57,18 @@ with no corresponding tag is a claim, not a result. The library column names the
 series: a patch release that leaves the contract alone keeps its row, a minor
 adds one.
 
+**One contract is not vendored, and gets no column here.** The observation
+record (SPECS §2.2) is *authored* in this package: its producer is a consumer
+tool that depends on the library, so a source of truth living with the producer
+would be the private format both projects refuse. It carries its own major
+(`x-observation-major`, which `supported_observation_major()` reads from the
+schema, not from a constant), and this table stays out of it: a row here claims
+a vendored artifact was tested against a probe tag, and this contract has no tag
+to claim. Its fixture must still come from a real run once an `observe
+--archive` exists; until then the tests build their documents and say so,
+because a hand-written capture passes for the wrong reason.
+
+
 v0.13 is the newest row, and the first one whose schema is not byte-identical:
 one line moved, the file's own `description`, which counted "fifteen evolving
 objects" and now counts "one evolving payload per collector (twenty-nine
