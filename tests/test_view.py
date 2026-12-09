@@ -197,9 +197,54 @@ def test_a_partial_collector_satisfies_a_requirement(view: AuditView) -> None:
     assert view.check_requires({"collectors": ["machine"]}) == []
 
 
+def test_a_skipped_collector_satisfies_presence_and_fails_usability(
+    view: AuditView,
+) -> None:
+    # The skip is the answer a rule of this kind exists to report: "there is no
+    # configuration here" is judged *from* it, so `present` must pass where
+    # `collectors` refuses. Two questions, two keys — one gate cannot ask both.
+    assert view.check_requires({"present": ["systemd"]}) == []
+    causes = view.check_requires({"collectors": ["systemd"]})
+    assert [c.to_cause() for c in causes] == [
+        {"kind": "collector", "collector": "systemd", "code": "not_found"}
+    ]
+
+
+def test_an_error_collector_also_satisfies_presence(view: AuditView) -> None:
+    # `present` is about the audit carrying the result, not about what it says:
+    # all four statuses pass, and which of them a rule can judge on is the
+    # rule's judgment, not this gate's.
+    assert view.check_requires({"present": ["kernelmodules"]}) == []
+    assert view.check_requires({"collectors": ["kernelmodules"]}) != []
+
+
+def test_presence_reports_a_collector_the_audit_never_carried(
+    view: AuditView,
+) -> None:
+    # Absent means "never asked" (`audit.requested` is the authority), and it is
+    # a `field` cause under both keys — never a fabricated `skipped`.
+    causes = view.check_requires({"present": ["firewall"]})
+    assert [c.to_cause() for c in causes] == [
+        {"kind": "field", "pointer": "/results/firewall"}
+    ]
+
+
+def test_a_name_in_both_keys_is_reported_once(view: AuditView) -> None:
+    # `collectors` is the stronger requirement and already implies presence, so
+    # declaring a name twice must not put the same cause in the coverage row
+    # twice.
+    causes = view.check_requires({"collectors": ["firewall"], "present": ["firewall"]})
+    assert [c.to_cause() for c in causes] == [
+        {"kind": "field", "pointer": "/results/firewall"}
+    ]
+
+
 def test_an_unknown_requirement_key_is_refused(view: AuditView) -> None:
-    with pytest.raises(ValueError, match="unknown requirement keys"):
+    with pytest.raises(ValueError, match="unknown requirement keys") as caught:
         view.check_requires({"collector": ["ip"]})
+    # The refusal is also the only place a consumer learns the vocabulary: a
+    # key added here without being named there is a typo the reader cannot fix.
+    assert "'present'" in str(caught.value)
 
 
 def test_a_malformed_specifier_raises_instead_of_passing(view: AuditView) -> None:

@@ -278,7 +278,7 @@ their JSON form, `json.dumps(sort_keys=True)`. Timestamps appear only as data
 class Analyser(Protocol):
     id: str            # "acme/audit" — stable, never reused
     version: str       # bumped when a verdict can change on the same envelope
-    requires: dict     # {"probe": ">=0.2.0", "collectors": ["systemd", "sudo"]}
+    requires: dict     # {"probe": ">=0.2.0", "collectors": ["systemd"], "present": ["auditd"]}
     def evaluate(self, view: AuditView, snapshots: dict[str, Snapshot]) -> FindingsDocument
 ```
 
@@ -289,6 +289,12 @@ class Analyser(Protocol):
   audit tool.
 - **`requires` is enforced once**, centrally, before `evaluate`. No rule
   re-implements a version comparison and gets it wrong.
+- **`collectors` asks for an answer, `present` for a presence.** A `skipped` or
+  `error` result satisfies `present` and fails `collectors`: a rule whose
+  subject *is* the absence the probe published (a `skipped` collector, a
+  collector that failed for a reason the rule is about) would otherwise be
+  gated out by the very answer it exists to report. A collector the audit never
+  carried is a `field` cause under both keys.
 - **One rule, one attributable judgment, one stable id** (`<domain>/<slug>`).
 - Every rule has three tests — violation, clean, unevaluable. A rule tested only
   on the violation case reports "clean" on a host it could not read.

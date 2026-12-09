@@ -304,19 +304,32 @@ class AuditView:
     def check_requires(self, requires: Mapping[str, Any]) -> list[NotEvaluable]:
         """Every reason this audit cannot satisfy `requires`, or `[]`.
 
-        `{"probe": ">=0.3.0", "collectors": ["ip", "network"]}`. Both keys are
-        optional; an unknown key raises, because a typo'd requirement would
-        silently disable the gate it was meant to install.
+        `{"probe": ">=0.3.0", "collectors": ["ip"], "present": ["auditd"]}`.
+        Every key is optional; an unknown key raises, because a typo'd
+        requirement would silently disable the gate it was meant to install.
 
-        A `partial` collector satisfies a requirement: it answered, and whether
-        the missing part touches a given rule is the rule's judgment. That is
-        what the three-test triad exists for.
+        The two collector keys ask two different questions, and a rule picks the
+        one its judgment rests on:
+
+        - `collectors` — the collector **answered usably** (`ok` or `partial`).
+          A `partial` one passes: it answered, and whether the missing part
+          touches a given rule is the rule's judgment. That is what the
+          three-test triad exists for.
+        - `present` — the audit **carries** the collector, whatever it answered.
+          A `skipped` or `error` result satisfies it. A rule whose subject is
+          the absence the probe published ("no audit configuration here") would
+          otherwise be gated out by the very answer it exists to report.
+
+        A collector the audit never carried is a `field` cause under both keys:
+        "never asked" is not "answered nothing" (§2.1), and `audit.requested` is
+        the authority on selection. `collectors` is the stronger key; a name in
+        both is reported once.
         """
-        unknown = set(requires) - {"probe", "collectors"}
+        unknown = set(requires) - {"probe", "collectors", "present"}
         if unknown:
             raise ValueError(
                 f"unknown requirement keys {sorted(unknown)}: "
-                "supported keys are 'probe' and 'collectors'"
+                "supported keys are 'probe', 'collectors' and 'present'"
             )
         causes: list[NotEvaluable] = []
         specifier = requires.get("probe")
@@ -326,6 +339,10 @@ class AuditView:
             # host: it raises instead of being reported as not-evaluable.
             if not semver.satisfies(found, str(specifier)):
                 causes.append(NotEvaluable.probe_version(str(specifier), found))
+        usable = {str(name) for name in requires.get("collectors", ())}
+        for name in requires.get("present", ()):
+            if str(name) not in usable and not self.has_collector(str(name)):
+                causes.append(NotEvaluable.field(f"/results/{name}"))
         for name in requires.get("collectors", ()):
             try:
                 collector = self.collector(str(name))
