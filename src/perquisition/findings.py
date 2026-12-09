@@ -55,6 +55,7 @@ from dataclasses import field as dataclass_field
 from datetime import date, datetime
 from typing import Any
 
+from .observation import STATUSES
 from .snapshot import SHA256_HEX
 from .view import CAUSE_KINDS, AuditView, NotEvaluable
 
@@ -107,7 +108,8 @@ _COVERAGE_KEYS = {
     "causes",
 }
 _SNAPSHOT_KEYS = {"name", "as_of", "sha256"}
-_OBSERVATION_KEYS = {"name", "at", "sha256", "method"}
+_OBSERVATION_KEYS = {"name", "at", "sha256", "method", "vantage", "status"}
+_VANTAGE_KEYS = {"address", "asn", "note"}
 _EVIDENCE_KINDS = ("snapshot", "observation")
 
 
@@ -432,7 +434,7 @@ def _ordered_snapshot(snapshot: Mapping[str, Any]) -> dict[str, Any]:
 def _ordered_observation(observation: Mapping[str, Any]) -> dict[str, Any]:
     return {
         key: observation[key]
-        for key in ("name", "at", "sha256", "method")
+        for key in ("name", "at", "sha256", "method", "vantage", "status")
         if key in observation
     }
 
@@ -636,6 +638,52 @@ def _validate_observation(entry: Any, path: str) -> dict[str, Any]:
     out: dict[str, Any] = {"name": name, "at": at, "sha256": sha.lower()}
     if "method" in entry:
         out["method"] = _require_str(entry["method"], f"{path}.method")
+    if "vantage" in entry:
+        # Where the measurement was taken. A snapshot carries `as_of` in the
+        # document for the same reason: provenance a reader must not have to
+        # fetch an archive to learn. Optional, so an older document stays valid
+        # and byte-identical.
+        out["vantage"] = _validate_vantage(entry["vantage"], f"{path}.vantage")
+    if "status" in entry:
+        # The record's own four words, imported from `observation`: a copy here
+        # would be a second vocabulary for one measurement. It matters on its
+        # own because a `partial` measurement and an `ok` one can support
+        # different confidences.
+        status = _require_str(entry["status"], f"{path}.status")
+        _ensure(
+            status in STATUSES,
+            f"unknown status {status!r}: expected one of {list(STATUSES)}",
+            f"{path}.status",
+        )
+        out["status"] = status
+    return out
+
+
+def _validate_vantage(entry: Any, path: str) -> dict[str, Any]:
+    """From where a measurement was taken: an address, and what a lookup added."""
+    _ensure(isinstance(entry, Mapping), "vantage must be an object", path)
+    _require_keys(entry, _VANTAGE_KEYS, {"address"}, path)
+    out: dict[str, Any] = {"address": _require_str(entry["address"], f"{path}.address")}
+    if "asn" in entry:
+        asn = entry["asn"]
+        # `True` is an `int` in Python: a boolean where the schema promises a
+        # number is a contract gap, not an ASN of 1.
+        _ensure(
+            asn is None
+            or (isinstance(asn, int) and not isinstance(asn, bool) and asn >= 0),
+            f"{asn!r} is not an ASN: a non-negative integer, or null when the "
+            "lookup was not made. 0 is not 'unknown'",
+            f"{path}.asn",
+        )
+        out["asn"] = asn
+    if "note" in entry:
+        note = entry["note"]
+        _ensure(
+            note is None or isinstance(note, str),
+            f"{note!r} is not a note: a string, or null",
+            f"{path}.note",
+        )
+        out["note"] = note
     return out
 
 

@@ -224,7 +224,8 @@ well-formed measurement, not a validated set of facts.
   "snapshots": [ { "name": "eol", "as_of": "2026-10-01", "sha256": "…" } ],
   "observations": [                                  // optional, may be absent
     { "name": "ports", "at": "2026-11-29T14:02:11Z",
-      "sha256": "…", "method": "nmap -Pn -sS" } ],
+      "sha256": "…", "method": "nmap -Pn -sS", "status": "partial",
+      "vantage": { "address": "203.0.113.9", "asn": 64500 } } ],
   "findings": [
     { "rule": "sudo/nopasswd-all", "outcome": "violation",
       "severity": "high", "confidence": "exact",
@@ -264,6 +265,19 @@ well-formed measurement, not a validated set of facts.
   from outside produces a document without it, and the contract stays `1`: an
   older document remains valid, and an older *reader* refuses a reference loudly
   instead of reading it as a pointer. The library's minor version carries that.
+- **An observation can say from where, and how far it got.** `vantage`
+  (`address`, plus optional `asn`/`note`) and `status` (the record's four) are
+  optional, so a document written before them stays valid and byte-identical.
+  They exist because a citation that cannot name its vantage sends the reader to
+  an archive for the one fact that decides whether the measurement means
+  anything — and because a `partial` measurement and an `ok` one support
+  different confidences.
+- **Evidence names; it does not point into a payload.** `{"kind": …, "name": …}`
+  is closed. A `pointer` into a snapshot or a record is refused: this library
+  does not ship those documents, and a pointer it cannot resolve is the false
+  precision §3 refuses everywhere else. What *is* checkable is the name plus the
+  recorded `sha256`, which `sha256_of` now lets a consumer verify against the
+  archived bytes (§2.2).
 
 ### 3.1 Vocabularies (closed)
 
@@ -274,6 +288,7 @@ well-formed measurement, not a validated set of facts.
 | `confidence` | `exact`, `derived`, `uncertain` |
 | `cause.kind` | `collector`, `probe_version`, `snapshot`, `observation`, `field` |
 | `evidence[].kind` | `snapshot`, `observation` (a bare string is an envelope pointer) |
+| `observations[].status` | `ok`, `partial`, `error`, `skipped` — the record's four, imported from `observation.py`, never copied |
 
 `severity` reuses Grype's scale deliberately: a report that already prints CVE
 severities must not carry a second scale, or somebody explains the difference in
